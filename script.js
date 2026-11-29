@@ -1,144 +1,250 @@
 /**
  * ============================================================================
- * TASKFLOW - INTERACTIVE TO-DO LIST APPLICATION
+ * PRICEPRO – SAAS PRICING PLANS
  * InternCircle Web Development Internship Project
  * Author: Kowsalya B
  *
- * Features Covered:
- * 1. Add tasks via Input button & Enter key.
- * 2. Dynamic DOM manipulation for task items.
- * 3. Toggle completion state (active <-> completed).
- * 4. Delete individual tasks with exit animations.
- * 5. Filter tasks by All, Active, Completed.
- * 6. Live metric counts (Total, Pending, Completed, Progress %).
- * 7. Clear all completed tasks with button state management.
- * 8. Persistent LocalStorage storage with JSON.stringify & JSON.parse.
- * 9. Input validation with toast notifications.
- * 10. Context-aware Empty State messaging.
+ * Features:
+ * 1. Monthly / Yearly billing toggle with dynamic price animation.
+ * 2. Real-time yearly savings indicators.
+ * 3. Interactive plan selection modal dialog with checkout confirmation.
+ * 4. Toast notification system for instant feedback.
+ * 5. Responsive mobile drawer navigation.
+ * 6. Sticky header elevation & smooth scrolling scrollspy.
  * ============================================================================
  */
 
 document.addEventListener('DOMContentLoaded', () => {
-  // Storage key
-  const STORAGE_KEY = 'taskflow_interncircle_tasks_v1';
-
   // State
-  let tasks = [];
-  let currentFilter = 'all'; // 'all' | 'active' | 'completed'
+  let isYearly = false;
+  let activeSelectedPlan = {
+    name: 'Professional',
+    price: 499,
+    period: 'month',
+    billing: 'Monthly',
+    savings: ''
+  };
+
+  // Pricing Data Config
+  const pricingData = {
+    starter: {
+      monthly: { price: '0', period: '/ month', subtext: 'Free forever &bull; No credit card required' },
+      yearly:  { price: '0', period: '/ month', subtext: 'Free forever &bull; No credit card required' }
+    },
+    pro: {
+      monthly: { price: '499', period: '/ month', subtext: 'Billed monthly &bull; Cancel anytime', tablePrice: '₹499/mo' },
+      yearly:  { price: '399', period: '/ month', subtext: 'Billed annually at ₹4,788/yr (Save ₹1,200/yr!)', tablePrice: '₹399/mo (Save 20%)' }
+    },
+    ent: {
+      monthly: { price: '999', period: '/ month', subtext: 'Billed monthly &bull; Full enterprise suite', tablePrice: '₹999/mo' },
+      yearly:  { price: '799', period: '/ month', subtext: 'Billed annually at ₹9,588/yr (Save ₹2,400/yr!)', tablePrice: '₹799/mo (Save 20%)' }
+    }
+  };
 
   // DOM Elements
-  const taskForm = document.getElementById('task-form');
-  const taskInput = document.getElementById('task-input');
-  const prioritySelect = document.getElementById('priority-select');
-  const categorySelect = document.getElementById('category-select');
-  const validationMsg = document.getElementById('input-validation-msg');
-  const taskList = document.getElementById('task-list');
-  const emptyState = document.getElementById('empty-state');
-  const emptyStateTitle = document.getElementById('empty-state-title');
-  const emptyStateDesc = document.getElementById('empty-state-desc');
-  const filterTabs = document.querySelectorAll('.filter-tab');
-  const clearCompletedBtn = document.getElementById('clear-completed-btn');
+  const header = document.getElementById('header');
+  const navToggle = document.getElementById('nav-toggle');
+  const navMenu = document.getElementById('nav-menu');
+  const navLinks = document.querySelectorAll('.nav-link');
+  const billingToggle = document.getElementById('billing-toggle');
+  const labelMonthly = document.getElementById('label-monthly');
+  const labelYearly = document.getElementById('label-yearly');
 
-  // Stats Elements
-  const statTotal = document.getElementById('stat-total-count');
-  const statPending = document.getElementById('stat-pending-count');
-  const statCompleted = document.getElementById('stat-completed-count');
-  const badgeAll = document.getElementById('badge-all');
-  const badgeActive = document.getElementById('badge-active');
-  const badgeCompleted = document.getElementById('badge-completed');
-  const progressPercentage = document.getElementById('progress-percentage');
-  const progressBarFill = document.getElementById('progress-bar-fill');
+  // Price Elements
+  const starterPrice = document.getElementById('starter-price');
+  const starterPeriod = document.getElementById('starter-period');
+  const starterSubtext = document.getElementById('starter-subtext');
 
-  // Date and Toast Elements
-  const currentDateText = document.getElementById('current-date-text');
+  const proPrice = document.getElementById('pro-price');
+  const proPeriod = document.getElementById('pro-period');
+  const proSubtext = document.getElementById('pro-subtext');
+
+  const entPrice = document.getElementById('ent-price');
+  const entPeriod = document.getElementById('ent-period');
+  const entSubtext = document.getElementById('ent-subtext');
+
+  // Table price elements
+  const tblProPrice = document.getElementById('tbl-pro-price');
+  const tblEntPrice = document.getElementById('tbl-ent-price');
+
+  // Buttons & Modal Elements
+  const selectPlanButtons = document.querySelectorAll('.select-plan-btn');
+  const planModal = document.getElementById('plan-modal');
+  const modalCloseBtn = document.getElementById('modal-close-btn');
+  const modalCancelBtn = document.getElementById('modal-cancel-btn');
+  const modalConfirmBtn = document.getElementById('modal-confirm-btn');
+  const modalPlanName = document.getElementById('modal-plan-name');
+  const summaryTier = document.getElementById('summary-tier');
+  const summaryBilling = document.getElementById('summary-billing');
+  const summaryPrice = document.getElementById('summary-price');
+  const summarySavingsRow = document.getElementById('summary-savings-row');
+  const summarySavings = document.getElementById('summary-savings');
+
+  // Toast Container
   const toastContainer = document.getElementById('toast-container');
 
   /* --------------------------------------------------------------------------
-     1. INITIALIZATION & DATE DISPLAY
+     1. BILLING TOGGLE SWITCH & DYNAMIC PRICE UPDATES
      -------------------------------------------------------------------------- */
-  const initDate = () => {
-    if (currentDateText) {
-      const now = new Date();
-      const options = { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' };
-      currentDateText.textContent = now.toLocaleDateString('en-US', options);
-    }
-  };
+  const updatePricingDisplay = () => {
+    const mode = isYearly ? 'yearly' : 'monthly';
 
-  /**
-   * Load tasks from LocalStorage or seed default tasks on first load
-   */
-  const loadTasksFromStorage = () => {
-    try {
-      const storedData = localStorage.getItem(STORAGE_KEY);
-      if (storedData) {
-        tasks = JSON.parse(storedData);
+    // Update active label styles
+    if (labelMonthly && labelYearly) {
+      if (isYearly) {
+        labelMonthly.style.color = 'var(--slate-500)';
+        labelYearly.style.color = 'var(--purple-700)';
       } else {
-        // Seed default starter tasks for great initial presentation
-        tasks = [
-          {
-            id: generateId(),
-            text: 'Submit InternCircle Milestone Deliverables',
-            completed: false,
-            priority: 'high',
-            category: 'Internship',
-            createdAt: 'Today, 09:30 AM'
-          },
-          {
-            id: generateId(),
-            text: 'Review DOM Manipulation & LocalStorage Code',
-            completed: true,
-            priority: 'medium',
-            category: 'Study',
-            createdAt: 'Today, 10:15 AM'
-          },
-          {
-            id: generateId(),
-            text: 'Design responsive UI components in TaskFlow',
-            completed: false,
-            priority: 'medium',
-            category: 'Work',
-            createdAt: 'Today, 11:00 AM'
-          }
-        ];
-        saveTasksToStorage();
+        labelMonthly.style.color = 'var(--navy-950)';
+        labelYearly.style.color = 'var(--slate-500)';
       }
-    } catch (error) {
-      console.error('Error parsing LocalStorage data:', error);
-      tasks = [];
+    }
+
+    // Animate price elements
+    const animatePriceChange = (element, newPrice) => {
+      if (!element) return;
+      element.style.transform = 'scale(0.85)';
+      element.style.opacity = '0.5';
+      setTimeout(() => {
+        element.textContent = newPrice;
+        element.style.transform = 'scale(1)';
+        element.style.opacity = '1';
+      }, 150);
+    };
+
+    // Starter
+    animatePriceChange(starterPrice, pricingData.starter[mode].price);
+    if (starterPeriod) starterPeriod.textContent = pricingData.starter[mode].period;
+    if (starterSubtext) starterSubtext.innerHTML = pricingData.starter[mode].subtext;
+
+    // Professional
+    animatePriceChange(proPrice, pricingData.pro[mode].price);
+    if (proPeriod) proPeriod.textContent = pricingData.pro[mode].period;
+    if (proSubtext) proSubtext.innerHTML = pricingData.pro[mode].subtext;
+    if (tblProPrice) tblProPrice.textContent = pricingData.pro[mode].tablePrice;
+
+    // Enterprise
+    animatePriceChange(entPrice, pricingData.ent[mode].price);
+    if (entPeriod) entPeriod.textContent = pricingData.ent[mode].period;
+    if (entSubtext) entSubtext.innerHTML = pricingData.ent[mode].subtext;
+    if (tblEntPrice) tblEntPrice.textContent = pricingData.ent[mode].tablePrice;
+
+    // Toast alert on switch
+    if (isYearly) {
+      showToast('Yearly billing active: You save 20% across paid plans!', 'success');
+    } else {
+      showToast('Switched to monthly billing.', 'info');
     }
   };
 
-  /**
-   * Persist current tasks array to LocalStorage using JSON.stringify
-   */
-  const saveTasksToStorage = () => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
-    } catch (error) {
-      console.error('Error saving tasks to LocalStorage:', error);
-      showToast('Error saving tasks to browser storage', 'error');
-    }
-  };
-
-  /**
-   * Generate unique identifier
-   */
-  function generateId() {
-    return 'task_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6);
-  }
-
-  /**
-   * Format current time for task timestamp
-   */
-  function formatCurrentTime() {
-    const now = new Date();
-    return now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  if (billingToggle) {
+    billingToggle.addEventListener('change', () => {
+      isYearly = billingToggle.checked;
+      updatePricingDisplay();
+    });
   }
 
   /* --------------------------------------------------------------------------
-     2. TOAST NOTIFICATION SYSTEM
+     2. PLAN SELECTION MODAL SYSTEM
      -------------------------------------------------------------------------- */
-  const showToast = (message, type = 'info') => {
+  const openPlanModal = (planName, monthlyPrice, yearlyPrice) => {
+    const selectedPrice = isYearly ? yearlyPrice : monthlyPrice;
+    const billingType = isYearly ? 'Annual Billing (20% Off)' : 'Monthly Billing';
+
+    activeSelectedPlan = {
+      name: planName,
+      price: selectedPrice,
+      billing: billingType,
+      isYearly: isYearly
+    };
+
+    // Populate modal contents
+    if (modalPlanName) modalPlanName.textContent = `${planName} Plan`;
+    if (summaryTier) summaryTier.textContent = `${planName} Tier`;
+    if (summaryBilling) summaryBilling.textContent = billingType;
+
+    if (summaryPrice) {
+      if (selectedPrice === '0' || selectedPrice === 0) {
+        summaryPrice.textContent = '₹0 (Free Forever)';
+      } else {
+        if (isYearly) {
+          const totalAnnual = parseInt(selectedPrice, 10) * 12;
+          summaryPrice.textContent = `₹${selectedPrice} / month (₹${totalAnnual.toLocaleString()} billed yearly)`;
+        } else {
+          summaryPrice.textContent = `₹${selectedPrice} / month`;
+        }
+      }
+    }
+
+    if (summarySavingsRow && summarySavings) {
+      if (isYearly && selectedPrice !== '0' && selectedPrice !== 0) {
+        summarySavingsRow.style.display = 'flex';
+        const savedAmount = planName === 'Enterprise' ? 'Save ₹2,400/yr (20% off)' : 'Save ₹1,200/yr (20% off)';
+        summarySavings.textContent = savedAmount;
+      } else {
+        summarySavingsRow.style.display = 'none';
+      }
+    }
+
+    // Display modal
+    if (planModal) {
+      planModal.classList.add('active');
+      planModal.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+    }
+  };
+
+  const closePlanModal = () => {
+    if (planModal) {
+      planModal.classList.remove('active');
+      planModal.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+    }
+  };
+
+  // Attach plan select button clicks
+  selectPlanButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const planName = btn.dataset.plan;
+      const monthlyPrice = btn.dataset.priceMonthly;
+      const yearlyPrice = btn.dataset.priceYearly;
+      openPlanModal(planName, monthlyPrice, yearlyPrice);
+    });
+  });
+
+  if (modalCloseBtn) modalCloseBtn.addEventListener('click', closePlanModal);
+  if (modalCancelBtn) modalCancelBtn.addEventListener('click', closePlanModal);
+
+  // Close modal when clicking on overlay background
+  if (planModal) {
+    planModal.addEventListener('click', (e) => {
+      if (e.target === planModal) {
+        closePlanModal();
+      }
+    });
+  }
+
+  // Close modal on Escape key press
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && planModal && planModal.classList.contains('active')) {
+      closePlanModal();
+    }
+  });
+
+  // Confirm checkout button action
+  if (modalConfirmBtn) {
+    modalConfirmBtn.addEventListener('click', () => {
+      closePlanModal();
+      const plan = activeSelectedPlan.name;
+      const freq = activeSelectedPlan.isYearly ? 'annual' : 'monthly';
+      showToast(`Success! Proceeding to setup for ${plan} Plan (${freq}). Welcome to PricePro!`, 'success');
+    });
+  }
+
+  /* --------------------------------------------------------------------------
+     3. TOAST NOTIFICATION SYSTEM
+     -------------------------------------------------------------------------- */
+  function showToast(message, type = 'info') {
     if (!toastContainer) return;
 
     const toast = document.createElement('div');
@@ -146,11 +252,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let iconSvg = '';
     if (type === 'success') {
-      iconSvg = `<svg viewBox="0 0 20 20" fill="currentColor" width="18" height="18"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>`;
-    } else if (type === 'error') {
-      iconSvg = `<svg viewBox="0 0 20 20" fill="currentColor" width="18" height="18"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/></svg>`;
+      iconSvg = `<svg viewBox="0 0 20 20" fill="currentColor" width="20" height="20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>`;
     } else {
-      iconSvg = `<svg viewBox="0 0 20 20" fill="currentColor" width="18" height="18"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/></svg>`;
+      iconSvg = `<svg viewBox="0 0 20 20" fill="currentColor" width="20" height="20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/></svg>`;
     }
 
     toast.innerHTML = `
@@ -161,333 +265,56 @@ document.addEventListener('DOMContentLoaded', () => {
     toastContainer.appendChild(toast);
 
     setTimeout(() => {
-      toast.classList.add('toast-exit');
+      toast.style.animation = 'toastSlide 0.25s ease-in reverse forwards';
       setTimeout(() => {
-        if (toast.parentNode) {
-          toast.parentNode.removeChild(toast);
-        }
+        if (toast.parentNode) toast.parentNode.removeChild(toast);
       }, 250);
-    }, 2800);
-  };
+    }, 3200);
+  }
 
   /* --------------------------------------------------------------------------
-     3. STATS & METRICS CALCULATOR
+     4. MOBILE MENU & HEADER SCROLL SHADOW
      -------------------------------------------------------------------------- */
-  const updateStats = () => {
-    const total = tasks.length;
-    const completed = tasks.filter(t => t.completed).length;
-    const pending = total - completed;
-
-    // Update numbers
-    if (statTotal) statTotal.textContent = total;
-    if (statPending) statPending.textContent = pending;
-    if (statCompleted) statCompleted.textContent = completed;
-
-    // Update Tab Badges
-    if (badgeAll) badgeAll.textContent = total;
-    if (badgeActive) badgeActive.textContent = pending;
-    if (badgeCompleted) badgeCompleted.textContent = completed;
-
-    // Update Progress Percentage & Bar
-    const rate = total === 0 ? 0 : Math.round((completed / total) * 100);
-    if (progressPercentage) progressPercentage.textContent = `${rate}%`;
-    if (progressBarFill) {
-      progressBarFill.style.width = `${rate}%`;
-      progressBarFill.parentElement.setAttribute('aria-valuenow', rate);
-    }
-
-    // Toggle Clear Completed Button
-    if (clearCompletedBtn) {
-      clearCompletedBtn.disabled = completed === 0;
-    }
-  };
-
-  /* --------------------------------------------------------------------------
-     4. RENDER TASKS WITH DOM MANIPULATION
-     -------------------------------------------------------------------------- */
-  const renderTasks = () => {
-    // Clear existing DOM children in list
-    taskList.innerHTML = '';
-
-    // Filter tasks based on currentFilter
-    const filteredTasks = tasks.filter(task => {
-      if (currentFilter === 'active') return !task.completed;
-      if (currentFilter === 'completed') return task.completed;
-      return true; // 'all'
-    });
-
-    // Handle Empty State
-    if (filteredTasks.length === 0) {
-      emptyState.classList.add('visible');
-      if (currentFilter === 'active') {
-        emptyStateTitle.textContent = 'No active tasks!';
-        emptyStateDesc.textContent = 'All your tasks are marked as completed. Great job staying productive!';
-      } else if (currentFilter === 'completed') {
-        emptyStateTitle.textContent = 'No completed tasks yet';
-        emptyStateDesc.textContent = 'Complete some of your active tasks above to see them in this list.';
-      } else {
-        emptyStateTitle.textContent = 'No tasks in your list';
-        emptyStateDesc.textContent = 'Your task list is empty. Add a new task above to jumpstart your productivity!';
-      }
-    } else {
-      emptyState.classList.remove('visible');
-
-      // Build task elements
-      filteredTasks.forEach(task => {
-        const li = document.createElement('li');
-        li.className = `task-item ${task.completed ? 'completed' : ''}`;
-        li.dataset.id = task.id;
-
-        // Custom checkbox
-        const checkbox = document.createElement('button');
-        checkbox.type = 'button';
-        checkbox.className = 'custom-checkbox';
-        checkbox.setAttribute('aria-label', task.completed ? 'Mark task as active' : 'Mark task as completed');
-        checkbox.innerHTML = `
-          <svg class="checkbox-check-icon" viewBox="0 0 24 24">
-            <polyline points="20 6 9 17 4 12"></polyline>
-          </svg>
-        `;
-        checkbox.addEventListener('click', () => toggleTaskCompletion(task.id));
-
-        // Details container
-        const detailsCol = document.createElement('div');
-        detailsCol.className = 'task-details-col';
-
-        const textSpan = document.createElement('span');
-        textSpan.className = 'task-text';
-        textSpan.textContent = task.text;
-
-        const metaRow = document.createElement('div');
-        metaRow.className = 'task-meta-row';
-
-        // Priority Badge
-        const priorityBadge = document.createElement('span');
-        priorityBadge.className = `badge-tag badge-priority-${task.priority}`;
-        priorityBadge.textContent = `${task.priority} Priority`;
-
-        // Category Badge
-        const categoryBadge = document.createElement('span');
-        categoryBadge.className = 'badge-tag badge-category';
-        categoryBadge.textContent = task.category || 'General';
-
-        // Date text
-        const dateText = document.createElement('span');
-        dateText.className = 'task-date-text';
-        dateText.textContent = task.createdAt || 'Today';
-
-        metaRow.appendChild(priorityBadge);
-        metaRow.appendChild(categoryBadge);
-        metaRow.appendChild(dateText);
-
-        detailsCol.appendChild(textSpan);
-        detailsCol.appendChild(metaRow);
-
-        // Main item wrapper
-        const mainWrap = document.createElement('div');
-        mainWrap.className = 'task-main-wrap';
-        mainWrap.appendChild(checkbox);
-        mainWrap.appendChild(detailsCol);
-
-        // Actions
-        const actionsWrap = document.createElement('div');
-        actionsWrap.className = 'task-actions';
-
-        // Delete button
-        const deleteBtn = document.createElement('button');
-        deleteBtn.type = 'button';
-        deleteBtn.className = 'action-btn delete-btn';
-        deleteBtn.setAttribute('aria-label', 'Delete task');
-        deleteBtn.innerHTML = `
-          <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16">
-            <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd"/>
-          </svg>
-        `;
-        deleteBtn.addEventListener('click', () => deleteTask(task.id, li));
-
-        actionsWrap.appendChild(deleteBtn);
-
-        // Assemble task item
-        li.appendChild(mainWrap);
-        li.appendChild(actionsWrap);
-        taskList.appendChild(li);
-      });
-    }
-
-    updateStats();
-  };
-
-  /* --------------------------------------------------------------------------
-     5. TASK ACTIONS: ADD, TOGGLE, DELETE, CLEAR
-     -------------------------------------------------------------------------- */
-  /**
-   * Add a new task to list
-   */
-  const addTask = () => {
-    const rawText = taskInput.value.trim();
-
-    // Input Validation
-    if (!rawText) {
-      if (validationMsg) {
-        validationMsg.textContent = 'Please enter a task description before adding.';
-        validationMsg.classList.add('visible');
-      }
-      taskInput.focus();
-      showToast('Task description cannot be empty', 'error');
-      return;
-    }
-
-    // Clear validation error
-    if (validationMsg) {
-      validationMsg.textContent = '';
-      validationMsg.classList.remove('visible');
-    }
-
-    const newTask = {
-      id: generateId(),
-      text: rawText,
-      completed: false,
-      priority: prioritySelect ? prioritySelect.value : 'medium',
-      category: categorySelect ? categorySelect.value : 'Work',
-      createdAt: `Today, ${formatCurrentTime()}`
+  if (navToggle && navMenu) {
+    const toggleMenu = () => {
+      const isOpen = navMenu.classList.toggle('open');
+      navToggle.classList.toggle('open', isOpen);
+      navToggle.setAttribute('aria-expanded', String(isOpen));
+      document.body.style.overflow = isOpen ? 'hidden' : '';
     };
 
-    // Prepend to array
-    tasks.unshift(newTask);
-    saveTasksToStorage();
+    const closeMenu = () => {
+      navMenu.classList.remove('open');
+      navToggle.classList.remove('open');
+      navToggle.setAttribute('aria-expanded', 'false');
+      document.body.style.overflow = '';
+    };
 
-    // Reset input field
-    taskInput.value = '';
-    taskInput.focus();
+    navToggle.addEventListener('click', toggleMenu);
 
-    // Re-render and notify
-    renderTasks();
-    showToast(`Task "${truncateText(newTask.text, 25)}" added successfully!`, 'success');
-  };
+    navLinks.forEach(link => {
+      link.addEventListener('click', closeMenu);
+    });
+  }
 
-  /**
-   * Toggle task completed / active
-   */
-  const toggleTaskCompletion = (taskId) => {
-    const task = tasks.find(t => t.id === taskId);
-    if (!task) return;
-
-    task.completed = !task.completed;
-    saveTasksToStorage();
-    renderTasks();
-
-    if (task.completed) {
-      showToast(`Task marked as completed!`, 'success');
-    } else {
-      showToast(`Task restored to active!`, 'info');
+  // Header scroll shadow
+  window.addEventListener('scroll', () => {
+    const scrollY = window.pageYOffset || document.documentElement.scrollTop;
+    if (header) {
+      if (scrollY > 25) {
+        header.classList.add('scrolled');
+      } else {
+        header.classList.remove('scrolled');
+      }
     }
-  };
-
-  /**
-   * Delete an individual task with smooth exit animation
-   */
-  const deleteTask = (taskId, taskElement) => {
-    const task = tasks.find(t => t.id === taskId);
-    const taskTitle = task ? task.text : 'Task';
-
-    // Animate removal
-    if (taskElement) {
-      taskElement.classList.add('task-exit');
-      setTimeout(() => {
-        tasks = tasks.filter(t => t.id !== taskId);
-        saveTasksToStorage();
-        renderTasks();
-        showToast(`Task deleted`, 'info');
-      }, 250);
-    } else {
-      tasks = tasks.filter(t => t.id !== taskId);
-      saveTasksToStorage();
-      renderTasks();
-      showToast(`Task deleted`, 'info');
-    }
-  };
-
-  /**
-   * Clear all completed tasks
-   */
-  const clearCompletedTasks = () => {
-    const completedCount = tasks.filter(t => t.completed).length;
-    if (completedCount === 0) return;
-
-    tasks = tasks.filter(t => !t.completed);
-    saveTasksToStorage();
-    renderTasks();
-    showToast(`Cleared ${completedCount} completed task${completedCount > 1 ? 's' : ''}!`, 'success');
-  };
+  }, { passive: true });
 
   /* --------------------------------------------------------------------------
-     6. EVENT LISTENERS
-     -------------------------------------------------------------------------- */
-  // 1. Form submit event
-  if (taskForm) {
-    taskForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      addTask();
-    });
-  }
-
-  // 2. Input keydown event for Enter key handling
-  if (taskInput) {
-    taskInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        addTask();
-      }
-    });
-
-    // Clear validation error on typing
-    taskInput.addEventListener('input', () => {
-      if (validationMsg && validationMsg.classList.contains('visible')) {
-        validationMsg.textContent = '';
-        validationMsg.classList.remove('visible');
-      }
-    });
-  }
-
-  // 3. Filter tabs click events
-  filterTabs.forEach(tab => {
-    tab.addEventListener('click', () => {
-      filterTabs.forEach(t => {
-        t.classList.remove('active');
-        t.setAttribute('aria-selected', 'false');
-      });
-
-      tab.classList.add('active');
-      tab.setAttribute('aria-selected', 'true');
-
-      currentFilter = tab.dataset.filter || 'all';
-      renderTasks();
-    });
-  });
-
-  // 4. Clear completed tasks button click event
-  if (clearCompletedBtn) {
-    clearCompletedBtn.addEventListener('click', clearCompletedTasks);
-  }
-
-  /* --------------------------------------------------------------------------
-     7. UTILITY HELPERS
+     5. UTILITY SANITIZATION
      -------------------------------------------------------------------------- */
   function escapeHtml(string) {
     const div = document.createElement('div');
     div.innerText = string;
     return div.innerHTML;
   }
-
-  function truncateText(str, maxLength) {
-    if (!str) return '';
-    return str.length > maxLength ? str.slice(0, maxLength) + '...' : str;
-  }
-
-  /* --------------------------------------------------------------------------
-     8. RUN INITIAL SETUP
-     -------------------------------------------------------------------------- */
-  initDate();
-  loadTasksFromStorage();
-  renderTasks();
 });

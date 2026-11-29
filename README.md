@@ -1,4 +1,4 @@
-# WeatherNow – Live Meteorological Dashboard & 5-Day Forecast
+# ShopEase – Modern Mini E-Commerce Web Application
 
 > **InternCircle Web Development Internship Project**  
 > **Developer:** Kowsalya B  
@@ -8,61 +8,59 @@
 
 ## 📌 Project Overview
 
-**WeatherNow** is an interactive, responsive, and modern Live Weather Dashboard engineered using **HTML5, CSS3, Vanilla JavaScript, Fetch API, and Async/Await**. The application connects to the open-access **Open-Meteo Geocoding API** and **Open-Meteo Weather Forecast API** to deliver genuine real-time meteorological observations and 5-day weather forecasts without requiring an API key or credit card.
-
-The dashboard features an oceanic **vibrant blue, navy, and white** color palette, custom SVG weather vector icons, a 5-card detailed metrics grid, temperature unit toggles (&deg;C / &deg;F), and LocalStorage-backed recent search history.
+**ShopEase** is a complete, modern, and responsive Mini E-Commerce web application built from scratch using **HTML5, CSS3, and Vanilla JavaScript**. Designed around an executive **modern deep navy, crisp white, and electric purple** aesthetic, it features a dynamic product catalog, multi-category filters, real-time keyword search, sorting mechanisms, a slide-over cart drawer with quantity math controls, LocalStorage persistence, and an interactive checkout modal with order confirmation receipts.
 
 ---
 
 ## 🌟 Key Features
 
-### 1. Real-Time City Search & Geocoding
-- Searches any global city or town using the **Open-Meteo Geocoding API**.
-- Accurately resolves geographical coordinates (latitude & longitude), administrative region/state, and country.
-- Supports both **Search button click** and keyboard **`[Enter]` key** execution.
+### 1. Professional Storefront & Hero Section
+- **Branded Navigation:** High-contrast logo, smooth section links, and real-time cart badge.
+- **Engaging Hero Section:** Highlighted value proposition (*"Effortless Shopping, Premium Quality"*), CTA links, and a trust-signals banner (*Free Fast Delivery, Secure Transactions, 30-Day Easy Returns*).
 
-### 2. Comprehensive Meteorological Metrics
-- **Current Temperature:** Large high-contrast display with instant conversion between Celsius and Fahrenheit.
-- **Weather Condition:** Interpreted dynamically from standard **WMO Weather Interpretation Codes** (*Clear, Partly Cloudy, Overcast, Fog, Drizzle, Rain, Snow, Thunderstorm*).
-- **Feels-Like Temperature:** Apparent temperature calculated from wind chill and relative humidity.
-- **Relative Humidity:** Percentage humidity levels.
-- **Wind Speed:** Surface wind velocity measured in $\text{km/h}$.
-- **Atmospheric Pressure:** Real-time barometric pressure in $\text{hPa}$.
-- **Condition Comfort Index:** Dynamic evaluation (*Comfortable*, *Breezy*, *High Humidity*).
+### 2. Dynamic Product Catalog from JavaScript Data
+- Products are rendered dynamically from a structured JavaScript object array with complete metadata:
+  - Product Name & Category
+  - Price & Strikethrough Original Price
+  - Customer Star Ratings & Review Counts
+  - Marketing Badges (*Best Seller*, *Trending*, *Sale 40%*, *New Arrival*)
+  - Descriptive Summary
+  - Lightweight embedded vector SVG product artwork ensuring zero broken external image links.
 
-### 3. Dynamic Vector Weather Icons
-- Crisp vector SVG illustrations embedded directly in the DOM, preventing broken external image links and ensuring zero CDN latency.
-- Features smooth floating keyframe animations.
+### 3. Category Filtering, Live Search & Sorting
+- **Category Tabs:** Filter instantly by *All Products*, *Audio*, *Wearables*, *Accessories*, and *Computing* with live item count badges.
+- **Real-Time Search:** Substring keyword filtering across product names, categories, and descriptions.
+- **Dynamic Sorting:** Sort catalog by *Featured*, *Price: Low to High*, *Price: High to Low*, and *Customer Rating*.
+- **Empty State:** Friendly guidance message and reset button when search queries return zero results.
 
-### 4. Dynamically Generated 5-Day Forecast
-- Automatically extracts the next 5 upcoming days from the Open-Meteo Synoptic Forecast Model.
-- Displays weekday name, formatted date, dynamic weather condition icon, and expected **Minimum / Maximum temperatures**.
-- Hover lift animation with subtle elevation shadows.
+### 4. Interactive Slide-Over Shopping Cart Drawer
+- **Accessible Drawer:** Slides smoothly from the right side without navigating away from the page.
+- **Quantity Controls:** Increase (`+`) or decrease (`-`) item counts on the fly. Decreasing to 0 removes the item automatically.
+- **Individual Item Removal:** Remove items directly via the trash icon button.
+- **Clear Cart:** One-click option to empty the entire bag.
+- **Empty Bag State:** Friendly illustration and call-to-action button when the cart is empty.
 
-### 5. Temperature Unit Conversion (&deg;C / &deg;F)
-- Instant toggle between **Celsius** and **Fahrenheit**.
-- Re-calculates and re-renders the hero temperature, feels-like temperature, and 5-day forecast min/max temperatures instantly from client memory without unnecessary API refetching.
+### 5. Automated Cart Mathematics
+- Automatically calculates line item totals ($\text{Price} \times \text{Quantity}$).
+- Calculates overall **Subtotal** and **Total Payable** in real time.
+- Synchronizes total item counts across header badges, hero badges, and the drawer header.
 
-### 6. Recent Searches History (LocalStorage)
-- Remembers recently searched cities using browser `LocalStorage`.
-- Renders clickable quick-search pill buttons for one-click weather checks.
+### 6. LocalStorage Data Persistence
+- Saves cart state using `localStorage.setItem()` and `JSON.stringify()`.
+- Automatically restores shopping bag items upon refreshing or closing the browser using `JSON.parse()`.
 
-### 7. Geolocation Support
-- Integrated with the HTML5 **Navigator Geolocation API** (*"My Location"* button) to retrieve real-time weather based on GPS coordinates.
+### 7. Checkout Preview Modal & Order Confirmation
+- **Step 1 (Order Review & Shipping Form):**
+  - Displays a summary of purchased items, quantities, and the exact payable total.
+  - Collects customer Name, Email, Shipping Address, and Payment Method (*UPI, Card, Cash on Delivery*).
+  - Validates required fields before placing order.
+- **Step 2 (Order Placed Success Screen):**
+  - Displays an animated success checkmark.
+  - Generates a unique tracking reference (*e.g., `#ORD-98231`*), estimated delivery date, and paid amount.
+  - Automatically clears the cart upon successful order placement.
 
-### 8. Input Validation & Error Handling
-- Validates empty submissions and displays visual alerts.
-- Catches network timeouts, non-existent cities, and geocoding failures with helpful user recovery messages.
-- Animated loading spinner indicator while awaiting asynchronous API responses.
-
----
-
-## 🌐 External APIs Used
-
-| API Service | Endpoint | Key Required? | Purpose |
-| :--- | :--- | :--- | :--- |
-| **Open-Meteo Geocoding API** | `https://geocoding-api.open-meteo.com/v1/search` | **No** (Free & Open) | City name resolution to coordinates |
-| **Open-Meteo Forecast API** | `https://api.open-meteo.com/v1/forecast` | **No** (Free & Open) | Real-time weather readings & 5-day daily forecast |
+### 8. Toast Feedback System
+- Instant floating notifications (*"Added to bag"*, *"Removed from bag"*, *"Order confirmed"*).
 
 ---
 
@@ -70,29 +68,29 @@ The dashboard features an oceanic **vibrant blue, navy, and white** color palett
 
 | Token | Hex Value | Role / Usage |
 | :--- | :--- | :--- |
-| **Oceanic Navy** | `#0a1b3d` / `#0f2b5c` | Hero card background, dark text, footer |
-| **Vibrant Blue** | `#2563eb` / `#3b82f6` | Primary action buttons, icons, highlights |
-| **Sky & Cyan** | `#38bdf8` / `#22d3ee` | Temperature unit accents, subtle glow backdrops |
-| **Crisp White** | `#ffffff` | Forecast cards, input bar, text on dark cards |
-| **Soft Blue Slate** | `#eff6ff` / `#f8fafc` | Page background, recent search pills |
-| **Emerald Green** | `#10b981` | Live pulsating status dot |
+| **Electric Purple** | `#9333ea` / `#7e22ce` | Primary action buttons, badges, active tab highlights |
+| **Deep Navy** | `#0d1527` / `#070c18` | Dark text headings, drawer background, footer |
+| **Crisp White** | `#ffffff` | Product cards, modal background, inputs |
+| **Slate Neutrals** | `#f8fafc` / `#e2e8f0` | Page background, borders, thumbnail containers |
+| **Emerald Green** | `#10b981` | Success checkmarks, Free Shipping indicators |
+| **Amber Gold** | `#fbbf24` | Customer star rating display |
 
 ---
 
 ## 🛠️ Technology Stack
 
-- **HTML5:** Semantic landmarks (`<header>`, `<main>`, `<section>`, `<form>`, `<footer>`).
-- **CSS3:** Modern CSS Grid for responsive 5-column forecast cards, Flexbox for flexible search toolbars, custom keyframe animations, CSS variables, and media queries.
-- **Vanilla JavaScript (ES6+):** Fetch API, `async` / `await` asynchronous handling, DOM manipulation, WMO code interpretation, and Web Storage API (`localStorage`).
+- **HTML5:** Semantic elements (`<header>`, `<nav>`, `<main>`, `<section>`, `<aside>`, `<dialog>` / modal, `<footer>`).
+- **CSS3:** Modern CSS Grid for responsive 4-column product layouts, Flexbox for flexible toolbars, custom keyframe animations, CSS variables, and media queries.
+- **Vanilla JavaScript (ES6+):** Object-oriented state management, Event delegation, DOM API manipulation, mathematical calculations, and Web Storage API (`localStorage`).
 
 ---
 
 ## 📂 Project Structure
 
 ```text
-├── index.html        # Semantic HTML5 markup, dashboard layout, and weather templates
+├── index.html        # Semantic HTML5 markup, catalog grid, cart drawer, and checkout modal
 ├── style.css         # Custom CSS styling, variables, animations, and responsive rules
-├── script.js         # Core Fetch API logic, WMO weather interpreter & LocalStorage
+├── script.js         # Core catalog logic, cart state, math calculations & LocalStorage
 ├── README.md         # Comprehensive project documentation & InternCircle submission guide
 └── .gitignore        # Git exclusion rules ensuring clean repository commits
 ```
@@ -116,7 +114,7 @@ The dashboard features an oceanic **vibrant blue, navy, and white** color palett
    ```
 
 ### Method 2: Direct File Open
-Double-click `index.html` or run in PowerShell:
+Double-click `index.html` or open in PowerShell:
 ```powershell
 Start-Process "index.html"
 ```
@@ -125,19 +123,22 @@ Start-Process "index.html"
 
 ## 🧪 Testing & Verification Checklist
 
-- [x] **City Search:** Tested with major cities (*Chennai, London, Tokyo, New York, Paris*). Data loads in real-time.
-- [x] **Enter Key Support:** Hitting `[Enter]` in the search bar triggers the query seamlessly.
-- [x] **Empty Input Validation:** Attempting to search an empty field displays an error alert.
-- [x] **Invalid City Error:** Searching non-existent names (*e.g., `xyzabc123`*) displays *"City could not be found. Please check spelling."*
-- [x] **Weather Metrics:** Live metrics for Feels Like, Humidity, Wind Speed, and Surface Pressure display correctly.
-- [x] **5-Day Forecast:** 5 distinct cards rendered with weekday, date, weather icon, condition, and min/max temperatures.
-- [x] **Unit Conversion:** Toggling between &deg;C and &deg;F converts all current and forecast temperatures immediately without reloading.
-- [x] **Recent Searches:** Searches persist in `localStorage` and clicking any pill re-runs the search instantly.
-- [x] **Mobile Responsiveness:** Tested across desktop ($1060\text{px}$), tablet ($768\text{px}$), and mobile viewports ($375\text{px}-480\text{px}$).
+- [x] **Product Display:** 8 distinct products rendered dynamically from JavaScript data.
+- [x] **Add to Cart:** Clicking "Add" adds the product, updates badge counters, and displays a toast alert.
+- [x] **Quantity Adjustments:** Clicking `+` and `-` adjusts quantities and line item totals accurately.
+- [x] **Item Removal:** Clicking the trash icon removes the item and updates totals.
+- [x] **Subtotal Math:** Accurately calculates ($\sum \text{Price} \times \text{Qty}$) and displays total payable.
+- [x] **LocalStorage Persistence:** Refresh the browser (`F5`). All cart items, counts, and totals remain intact.
+- [x] **Category Filtering:** Filter tabs (*Audio, Wearables, Accessories, Computing*) display correct item subsets.
+- [x] **Live Search:** Search bar filters items in real time. Empty results state displays when no items match.
+- [x] **Sorting:** Verified sorting by Price (Low $\leftrightarrow$ High) and Customer Ratings.
+- [x] **Checkout Modal:** Review modal displays itemized breakdown and validates shipping fields.
+- [x] **Order Confirmation:** Submitting order displays confirmation screen with unique Order ID receipt.
+- [x] **Responsive Layout:** Tested on desktop ($1200\text{px}$), tablet ($768\text{px}$), and mobile ($375\text{px}-480\text{px}$).
 
 ---
 
 ## 📄 License & Attribution
 
 Developed by **Kowsalya B** as part of the **InternCircle Web Development Internship**.
-Released under the MIT License. Data provided by [Open-Meteo](https://open-meteo.com/).
+Released under the MIT License.

@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="WeatherNow - Live real-time Weather Dashboard with 5-day forecast, recent search history, and detailed meteorological metrics. Built for InternCircle Web Development Internship.">
+  <meta name="description" content="ShopEase - Complete, modern and responsive Mini E-Commerce Web Application with dynamic cart, search, categories, and checkout. Built for InternCircle Web Development Internship.">
   <meta name="author" content="Kowsalya B">
-  <title>WeatherNow | Live Weather Dashboard & 5-Day Forecast</title>
+  <title>ShopEase | Modern Mini E-Commerce Store</title>
 
   <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,268 +16,472 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <!-- App Layout Wrapper -->
-  <div class="app-layout">
-    
-    <!-- Header Section -->
-    <header class="app-header">
-      <div class="header-container">
-        <div class="brand-group">
-          <div class="brand-icon-wrap" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
-              <path d="M12 2v2M4.93 4.93l1.41 1.41M2 12h2M4.93 19.07l1.41-1.41"/>
+  <!-- Toast Notification System -->
+  <aside id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></aside>
+
+  <!-- Navigation Header -->
+  <header class="site-header" id="header">
+    <div class="header-container">
+      <a href="#home" class="brand-logo" aria-label="ShopEase Home">
+        <div class="logo-icon-wrap" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <path d="M16 10a4 4 0 0 1-8 0"></path>
+          </svg>
+        </div>
+        <span class="logo-text">Shop<span class="logo-accent">Ease</span></span>
+      </a>
+
+      <!-- Desktop Nav Links -->
+      <nav class="nav-menu" id="nav-menu" aria-label="Main Navigation">
+        <ul class="nav-list">
+          <li><a href="#home" class="nav-link active">Home</a></li>
+          <li><a href="#catalog" class="nav-link">Shop Products</a></li>
+          <li><a href="#features" class="nav-link">Why ShopEase</a></li>
+          <li><a href="#footer" class="nav-link">Contact</a></li>
+        </ul>
+      </nav>
+
+      <!-- Header Actions (Search & Cart) -->
+      <div class="header-actions">
+        <!-- Cart Trigger Button -->
+        <button type="button" class="cart-trigger-btn" id="open-cart-btn" aria-label="View shopping cart" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="9" cy="21" r="1"></circle>
+            <circle cx="20" cy="21" r="1"></circle>
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+          </svg>
+          <span class="cart-btn-label">Cart</span>
+          <span class="cart-count-badge" id="header-cart-count">0</span>
+        </button>
+
+        <!-- Mobile Menu Toggle Button -->
+        <button type="button" class="mobile-toggle" id="mobile-toggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="nav-menu">
+          <span class="toggle-bar"></span>
+          <span class="toggle-bar"></span>
+          <span class="toggle-bar"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Slide-Over Shopping Cart Drawer -->
+  <div class="cart-overlay" id="cart-overlay" aria-hidden="true">
+    <aside class="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="cart-drawer-title">
+      <div class="cart-drawer-header">
+        <div class="cart-title-wrap">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <path d="M16 10a4 4 0 0 1-8 0"></path>
+          </svg>
+          <h2 class="cart-drawer-title" id="cart-drawer-title">Shopping Bag</h2>
+          <span class="drawer-count-pill" id="drawer-item-count">0 items</span>
+        </div>
+        <button type="button" class="close-drawer-btn" id="close-cart-btn" aria-label="Close cart">
+          &times;
+        </button>
+      </div>
+
+      <!-- Scrollable Cart Items Container -->
+      <div class="cart-drawer-body">
+        <ul class="cart-items-list" id="cart-items-list" aria-label="Items in your cart">
+          <!-- Dynamically populated via script.js -->
+        </ul>
+
+        <!-- Empty Cart State -->
+        <div class="empty-cart-state" id="empty-cart-state">
+          <div class="empty-cart-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="68" height="68" fill="none" stroke="currentColor" stroke-width="1.5">
+              <circle cx="9" cy="21" r="1"></circle>
+              <circle cx="20" cy="21" r="1"></circle>
+              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+              <line x1="1" y1="1" x2="23" y2="23" stroke="#ef4444" stroke-width="1.8"></line>
             </svg>
           </div>
-          <div class="brand-text">
-            <h1 class="brand-title">Weather<span class="gradient-text">Now</span></h1>
-            <p class="brand-tagline">InternCircle Internship Project &bull; Live Meteorological Dashboard</p>
+          <h3 class="empty-cart-title">Your Bag is Empty</h3>
+          <p class="empty-cart-desc">Looks like you haven't added anything to your cart yet. Explore our curated catalog!</p>
+          <button type="button" class="btn btn-outline btn-sm" id="empty-shop-now-btn">
+            Browse Products
+          </button>
+        </div>
+      </div>
+
+      <!-- Cart Drawer Footer (Totals & Checkout) -->
+      <div class="cart-drawer-footer" id="cart-drawer-footer">
+        <div class="cart-summary-breakdown">
+          <div class="summary-line">
+            <span>Subtotal:</span>
+            <span class="summary-val" id="cart-subtotal">₹0</span>
+          </div>
+          <div class="summary-line">
+            <span>Shipping:</span>
+            <span class="summary-val free-shipping">FREE</span>
+          </div>
+          <div class="summary-divider"></div>
+          <div class="summary-line total-line">
+            <span>Total Payable:</span>
+            <span class="summary-val total-price" id="cart-total">₹0</span>
           </div>
         </div>
 
-        <div class="header-actions">
-          <div class="unit-toggle-group" role="group" aria-label="Temperature unit selection">
-            <button type="button" class="unit-btn active" id="unit-c-btn" aria-pressed="true">&deg;C</button>
-            <button type="button" class="unit-btn" id="unit-f-btn" aria-pressed="false">&deg;F</button>
+        <div class="drawer-actions-stack">
+          <button type="button" class="btn btn-primary btn-block" id="proceed-checkout-btn">
+            <span>Proceed to Checkout</span>
+            <svg viewBox="0 0 20 20" fill="currentColor" width="18" height="18" aria-hidden="true">
+              <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/>
+            </svg>
+          </button>
+          <button type="button" class="btn-clear-cart" id="clear-cart-btn">
+            Clear Shopping Bag
+          </button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Checkout Preview Modal -->
+  <div class="modal-backdrop" id="checkout-modal" role="dialog" aria-modal="true" aria-labelledby="modal-heading" aria-hidden="true">
+    <div class="modal-card">
+      <button type="button" class="modal-close-icon" id="close-checkout-modal" aria-label="Close modal">&times;</button>
+
+      <!-- View 1: Checkout Form & Order Preview -->
+      <div id="checkout-view-form">
+        <div class="modal-header">
+          <div class="modal-step-badge">Final Step</div>
+          <h2 class="modal-heading" id="modal-heading">Checkout & Order Summary</h2>
+          <p class="modal-subtitle">Review your selected items and confirm delivery details.</p>
+        </div>
+
+        <div class="modal-body-grid">
+          <!-- Order Items Mini Preview -->
+          <div class="checkout-order-review">
+            <h3 class="checkout-subheading">Order Items (<span id="modal-item-count">0</span>)</h3>
+            <div class="checkout-items-preview-list" id="modal-items-preview">
+              <!-- Dynamically populated -->
+            </div>
+            <div class="checkout-total-box">
+              <div class="total-row">
+                <span>Total Amount:</span>
+                <span class="total-amount-highlight" id="modal-total-amount">₹0</span>
+              </div>
+            </div>
           </div>
 
-          <div class="internship-badge">
-            <span class="badge-dot"></span>
-            <span>Kowsalya B</span>
+          <!-- Shipping Details Form -->
+          <form id="checkout-form" class="checkout-form" novalidate>
+            <h3 class="checkout-subheading">Delivery Information</h3>
+            <div class="form-group">
+              <label for="cust-name" class="form-label">Full Name <span class="req">*</span></label>
+              <input type="text" id="cust-name" class="form-control" placeholder="e.g. Kowsalya B" required />
+            </div>
+            <div class="form-group">
+              <label for="cust-email" class="form-label">Email Address <span class="req">*</span></label>
+              <input type="email" id="cust-email" class="form-control" placeholder="e.g. kowsalya@example.com" required />
+            </div>
+            <div class="form-group">
+              <label for="cust-address" class="form-label">Shipping Address <span class="req">*</span></label>
+              <input type="text" id="cust-address" class="form-control" placeholder="House/Flat No, Street, City, PIN" required />
+            </div>
+            <div class="form-group">
+              <label for="payment-method" class="form-label">Payment Option</label>
+              <select id="payment-method" class="form-control">
+                <option value="upi" selected>UPI Instant Payment (GPay / PhonePe)</option>
+                <option value="card">Credit / Debit Card</option>
+                <option value="cod">Cash on Delivery (COD)</option>
+              </select>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block checkout-submit-btn">
+              <span>Confirm & Place Order</span>
+              <svg viewBox="0 0 20 20" fill="currentColor" width="18" height="18">
+                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+              </svg>
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- View 2: Order Placed Success Confirmation -->
+      <div id="checkout-view-success" style="display: none;">
+        <div class="success-screen-wrap">
+          <div class="success-animated-icon" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="64" height="64" fill="none">
+              <circle cx="32" cy="32" r="30" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+              <path d="M20 32l8 8 16-16" stroke="#10b981" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <h2 class="success-title">Order Placed Successfully!</h2>
+          <p class="success-desc">
+            Thank you, <strong id="success-customer-name">Valued Customer</strong>! Your payment has been authorized and your package is being prepared for dispatch.
+          </p>
+
+          <div class="order-receipt-card">
+            <div class="receipt-row">
+              <span class="receipt-label">Order Reference:</span>
+              <span class="receipt-val" id="receipt-order-id">#ORD-98231</span>
+            </div>
+            <div class="receipt-row">
+              <span class="receipt-label">Estimated Delivery:</span>
+              <span class="receipt-val">Within 2 - 3 Business Days</span>
+            </div>
+            <div class="receipt-row">
+              <span class="receipt-label">Amount Paid:</span>
+              <span class="receipt-val highlight-val" id="receipt-amount-paid">₹0</span>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-primary" id="success-continue-btn">
+            Continue Shopping
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <main id="main-content">
+    <!-- Hero Section -->
+    <section class="hero-section" id="home">
+      <div class="hero-backdrop" aria-hidden="true">
+        <div class="glow-orb orb-purple"></div>
+        <div class="glow-orb orb-navy"></div>
+      </div>
+
+      <div class="container hero-container">
+        <div class="hero-badge">
+          <span class="badge-sparkle">✨</span>
+          <span>Curated Tech, Audio & Lifestyle Essentials</span>
+        </div>
+
+        <h1 class="hero-heading">
+          Effortless Shopping, <span class="gradient-text">Premium Quality</span>
+        </h1>
+
+        <p class="hero-subtext">
+          Explore top-tier gadgets, accessories, and everyday smart devices. Fast checkout, transparent pricing, and instant local order tracking.
+        </p>
+
+        <div class="hero-cta-row">
+          <a href="#catalog" class="btn btn-primary hero-btn">
+            <span>Explore All Products</span>
+            <svg viewBox="0 0 20 20" fill="currentColor" width="18" height="18" aria-hidden="true">
+              <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/>
+            </svg>
+          </a>
+          <button type="button" class="btn btn-outline hero-cart-btn" id="hero-view-cart-btn">
+            <span>View Cart (<span id="hero-cart-count">0</span>)</span>
+          </button>
+        </div>
+
+        <!-- Trust Features Strip -->
+        <div class="trust-strip">
+          <div class="trust-item">
+            <span class="trust-icon">🚚</span>
+            <div>
+              <strong>Free Fast Delivery</strong>
+              <span>On all orders across India</span>
+            </div>
+          </div>
+          <div class="trust-item">
+            <span class="trust-icon">🛡️</span>
+            <div>
+              <strong>Secure Transactions</strong>
+              <span>Encrypted UPI & Card gateway</span>
+            </div>
+          </div>
+          <div class="trust-item">
+            <span class="trust-icon">🔄</span>
+            <div>
+              <strong>30-Day Easy Returns</strong>
+              <span>Hassle-free replacement policy</span>
+            </div>
           </div>
         </div>
       </div>
-    </header>
+    </section>
 
-    <!-- Main Dashboard Content -->
-    <main class="main-content" id="main-content">
-      <div class="container dashboard-container">
+    <!-- Catalog & Products Section -->
+    <section class="catalog-section" id="catalog">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">Product Catalog</span>
+          <h2 class="section-title">Discover Our <span class="gradient-text">Featured Collection</span></h2>
+          <p class="section-subtitle">Browse through top-rated electronics, audio accessories, and modern productivity wearables.</p>
+        </div>
 
-        <!-- Search & Filter Controls -->
-        <section class="search-section" aria-label="City Weather Search">
-          <form id="weather-search-form" class="search-form" novalidate>
-            <div class="search-input-wrap">
-              <svg class="search-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <!-- Filter & Search Toolbar -->
+        <div class="toolbar-wrapper">
+          <!-- Category Filter Tabs -->
+          <div class="category-tabs" role="tablist" aria-label="Product Categories">
+            <button type="button" class="category-tab active" data-category="all" role="tab" aria-selected="true">
+              <span>All Products</span>
+              <span class="count-badge" id="cat-count-all">0</span>
+            </button>
+            <button type="button" class="category-tab" data-category="Audio" role="tab" aria-selected="false">
+              <span>Audio</span>
+              <span class="count-badge" id="cat-count-audio">0</span>
+            </button>
+            <button type="button" class="category-tab" data-category="Wearables" role="tab" aria-selected="false">
+              <span>Wearables</span>
+              <span class="count-badge" id="cat-count-wearables">0</span>
+            </button>
+            <button type="button" class="category-tab" data-category="Accessories" role="tab" aria-selected="false">
+              <span>Accessories</span>
+              <span class="count-badge" id="cat-count-accessories">0</span>
+            </button>
+            <button type="button" class="category-tab" data-category="Computing" role="tab" aria-selected="false">
+              <span>Computing</span>
+              <span class="count-badge" id="cat-count-computing">0</span>
+            </button>
+          </div>
+
+          <!-- Search & Sorting Controls -->
+          <div class="search-sort-controls">
+            <!-- Search Bar -->
+            <div class="catalog-search-box">
+              <svg class="search-svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <circle cx="11" cy="11" r="8"></circle>
                 <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
               </svg>
               <input 
                 type="text" 
-                id="city-search-input" 
-                class="city-search-input" 
-                placeholder="Search city by name (e.g., Chennai, London, Tokyo, New York, Paris)..." 
+                id="product-search-input" 
+                class="search-input" 
+                placeholder="Search products by title or keyword..." 
                 autocomplete="off"
-                spellcheck="false"
-                required
-                aria-label="Enter city name"
+                aria-label="Search products"
               />
-              <button type="button" id="clear-search-btn" class="clear-search-btn" aria-label="Clear input" style="display: none;">
+              <button type="button" id="clear-catalog-search" class="clear-search-btn" aria-label="Clear search" style="display: none;">
                 &times;
               </button>
             </div>
 
-            <div class="search-buttons-wrap">
-              <button type="submit" id="search-btn" class="btn btn-primary" aria-label="Search weather">
-                <svg viewBox="0 0 20 20" fill="currentColor" width="18" height="18" aria-hidden="true">
-                  <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"/>
-                </svg>
-                <span>Search</span>
-              </button>
-
-              <button type="button" id="geo-location-btn" class="btn btn-outline" aria-label="Get weather for current location" title="Use current location">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                  <polygon points="3 11 22 2 13 21 11 13 3 11"></polygon>
-                </svg>
-                <span class="geo-btn-text">My Location</span>
-              </button>
-            </div>
-          </form>
-
-          <!-- Input Validation / Alert Message -->
-          <div id="status-alert-box" class="status-alert-box" role="alert" aria-live="polite"></div>
-
-          <!-- Recent Searches Row -->
-          <div class="recent-searches-row" id="recent-searches-row">
-            <span class="recent-label">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <circle cx="12" cy="12" r="10"></circle>
-                <polyline points="12 6 12 12 16 14"></polyline>
-              </svg>
-              <span>Recent:</span>
-            </span>
-            <div class="recent-pills-wrap" id="recent-pills-wrap">
-              <!-- Dynamically populated via script.js -->
+            <!-- Sort By Dropdown -->
+            <div class="sort-select-wrapper">
+              <label for="sort-select" class="sr-only">Sort Products</label>
+              <select id="sort-select" class="sort-select" aria-label="Sort products">
+                <option value="featured">Featured First</option>
+                <option value="price-low">Price: Low to High</option>
+                <option value="price-high">Price: High to Low</option>
+                <option value="rating">Customer Rating</option>
+              </select>
             </div>
           </div>
-        </section>
-
-        <!-- Loading Indicator Skeleton -->
-        <div id="loading-spinner" class="loading-state" role="status" aria-label="Loading real-time weather data" style="display: none;">
-          <div class="spinner-ring"></div>
-          <p class="loading-text">Fetching genuine real-time meteorological data from Open-Meteo API...</p>
         </div>
 
-        <!-- Weather Display Container -->
-        <div id="weather-display" class="weather-display-container">
-
-          <!-- Current Weather Hero Card -->
-          <section class="current-weather-card" aria-label="Current Weather Details">
-            <div class="card-glow-backdrop" aria-hidden="true"></div>
-
-            <div class="current-weather-content">
-              <!-- Location & Timestamp Header -->
-              <div class="weather-location-header">
-                <div class="location-title-group">
-                  <div class="location-icon-pin" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
-                      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                      <circle cx="12" cy="10" r="3"></circle>
-                    </svg>
-                  </div>
-                  <div>
-                    <h2 class="city-name" id="city-name">Chennai</h2>
-                    <p class="city-details" id="city-country">Tamil Nadu, India</p>
-                  </div>
-                </div>
-
-                <div class="weather-meta-badge">
-                  <span class="live-pulse-dot" aria-hidden="true"></span>
-                  <span id="current-timestamp">Live Updated</span>
-                </div>
-              </div>
-
-              <!-- Main Temp & Graphic Display -->
-              <div class="main-temperature-row">
-                <div class="temp-text-column">
-                  <div class="temperature-wrap">
-                    <span class="temp-value" id="current-temp">28</span>
-                    <span class="temp-degree">&deg;</span>
-                    <span class="temp-unit-letter" id="current-unit-letter">C</span>
-                  </div>
-                  <h3 class="weather-condition-title" id="weather-condition">Partly Cloudy</h3>
-                  <p class="feels-like-text" id="feels-like-text">Feels like 31&deg;C &bull; Gentle Breeze</p>
-                </div>
-
-                <div class="weather-visual-column">
-                  <div class="weather-icon-illustration" id="weather-icon-container">
-                    <!-- Dynamic SVG icon populated by script.js -->
-                  </div>
-                </div>
-              </div>
-
-              <!-- Detailed Metrics Grid (5 cards) -->
-              <div class="metrics-grid" aria-label="Detailed meteorological metrics">
-                <!-- 1. Feels Like -->
-                <div class="metric-card">
-                  <div class="metric-icon-box feels-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
-                      <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"></path>
-                    </svg>
-                  </div>
-                  <div class="metric-info">
-                    <span class="metric-label">Feels Like</span>
-                    <span class="metric-value" id="metric-feels-like">31&deg;C</span>
-                  </div>
-                </div>
-
-                <!-- 2. Humidity -->
-                <div class="metric-card">
-                  <div class="metric-icon-box humidity-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
-                      <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
-                    </svg>
-                  </div>
-                  <div class="metric-info">
-                    <span class="metric-label">Humidity</span>
-                    <span class="metric-value" id="metric-humidity">68%</span>
-                  </div>
-                </div>
-
-                <!-- 3. Wind Speed -->
-                <div class="metric-card">
-                  <div class="metric-icon-box wind-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
-                      <path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"></path>
-                    </svg>
-                  </div>
-                  <div class="metric-info">
-                    <span class="metric-label">Wind Speed</span>
-                    <span class="metric-value" id="metric-wind">14 km/h</span>
-                  </div>
-                </div>
-
-                <!-- 4. Atmospheric Pressure -->
-                <div class="metric-card">
-                  <div class="metric-icon-box pressure-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
-                      <circle cx="12" cy="12" r="10"></circle>
-                      <path d="M16 12h-4V8"></path>
-                    </svg>
-                  </div>
-                  <div class="metric-info">
-                    <span class="metric-label">Pressure</span>
-                    <span class="metric-value" id="metric-pressure">1012 hPa</span>
-                  </div>
-                </div>
-
-                <!-- 5. Cloud Cover / Precipitation -->
-                <div class="metric-card">
-                  <div class="metric-icon-box visibility-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
-                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                      <circle cx="12" cy="12" r="3"></circle>
-                    </svg>
-                  </div>
-                  <div class="metric-info">
-                    <span class="metric-label">Condition Index</span>
-                    <span class="metric-value" id="metric-condition-index">Normal</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <!-- 5-Day Forecast Section -->
-          <section class="forecast-section" aria-label="Five Day Weather Forecast">
-            <div class="section-header-row">
-              <div>
-                <h3 class="forecast-heading">5-Day Weather Forecast</h3>
-                <p class="forecast-subheading">Expected minimum & maximum daily temperature patterns.</p>
-              </div>
-              <span class="forecast-api-tag">Real-Time Open-Meteo Synoptic Model</span>
-            </div>
-
-            <div class="forecast-grid" id="forecast-grid">
-              <!-- Dynamically populated 5 forecast cards via script.js -->
-            </div>
-          </section>
+        <!-- Dynamic Product Grid -->
+        <div class="products-grid" id="products-grid" aria-label="Product items grid">
+          <!-- Dynamically populated via script.js -->
         </div>
 
+        <!-- Empty Results State -->
+        <div class="empty-results-state" id="empty-results-state" style="display: none;">
+          <div class="empty-results-icon" aria-hidden="true">🔍</div>
+          <h3 class="empty-results-title">No Products Found</h3>
+          <p class="empty-results-desc">We couldn't find any products matching your current filters. Try searching with another term or reset your category.</p>
+          <button type="button" class="btn btn-outline" id="reset-filters-btn">Reset All Filters</button>
+        </div>
       </div>
-    </main>
+    </section>
 
-    <!-- Footer -->
-    <footer class="app-footer">
-      <div class="container footer-container">
-        <div class="footer-info">
-          <p class="footer-title">
-            &copy; 2026 <strong>WeatherNow</strong> &bull; Live Meteorological Dashboard
-          </p>
-          <p class="footer-desc">
-            Developed by <strong>Kowsalya B</strong> for the <strong>InternCircle Web Development Internship</strong>.
-          </p>
+    <!-- Why Choose ShopEase Feature Strip -->
+    <section class="features-section" id="features">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">Customer Promise</span>
+          <h2 class="section-title">The <span class="gradient-text">ShopEase Experience</span></h2>
+          <p class="section-subtitle">Built with modern web technologies for peak speed, reliability, and security.</p>
         </div>
 
-        <div class="footer-api-credits">
-          <span class="api-label">Data Provider:</span>
-          <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" class="api-link">
-            Open-Meteo Free Geocoding & Weather API (Zero API Keys Required)
+        <div class="features-grid">
+          <div class="feature-card">
+            <div class="feature-icon-box">⚡</div>
+            <h3 class="feature-card-title">Instant Local Cart</h3>
+            <p class="feature-card-desc">Your cart persists seamlessly across browser reloads using robust LocalStorage synchronization.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon-box">🔒</div>
+            <h3 class="feature-card-title">Verified Quality</h3>
+            <p class="feature-card-desc">Every piece of hardware is sourced directly from certified original equipment manufacturers.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon-box">📱</div>
+            <h3 class="feature-card-title">Adaptive Responsive UI</h3>
+            <p class="feature-card-desc">Optimized for mobile touchscreens, tablets, and high-resolution desktop displays.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Site Footer -->
+  <footer class="site-footer" id="footer">
+    <div class="container footer-container">
+      <div class="footer-top">
+        <div class="footer-brand-col">
+          <a href="#home" class="brand-logo footer-logo">
+            <div class="logo-icon-wrap">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                <line x1="3" y1="6" x2="21" y2="6"></line>
+                <path d="M16 10a4 4 0 0 1-8 0"></path>
+              </svg>
+            </div>
+            <span class="logo-text">Shop<span class="logo-accent">Ease</span></span>
           </a>
+          <p class="footer-tagline">
+            Complete Mini E-Commerce Web Application featuring dynamic item management, real-time math calculations, and LocalStorage persistence.
+          </p>
+          <div class="internship-tag">
+            <span>InternCircle Web Development Internship Deliverable</span>
+          </div>
+        </div>
+
+        <div class="footer-links-col">
+          <h4 class="footer-col-title">Quick Links</h4>
+          <ul class="footer-nav-list">
+            <li><a href="#home">Home</a></li>
+            <li><a href="#catalog">Featured Catalog</a></li>
+            <li><a href="#features">Features</a></li>
+            <li><a href="#header">View Cart</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-links-col">
+          <h4 class="footer-col-title">Categories</h4>
+          <ul class="footer-nav-list">
+            <li><a href="#catalog">Wireless Audio</a></li>
+            <li><a href="#catalog">Smart Wearables</a></li>
+            <li><a href="#catalog">Computing Accessories</a></li>
+            <li><a href="#catalog">Fast Chargers & Cables</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-links-col">
+          <h4 class="footer-col-title">Developer</h4>
+          <ul class="footer-nav-list">
+            <li><strong>Kowsalya B</strong></li>
+            <li><a href="https://github.com/Kowsalyabala25" target="_blank" rel="noopener noreferrer">GitHub Profile</a></li>
+            <li><a href="https://www.linkedin.com/in/kowsalya-b-185230396/" target="_blank" rel="noopener noreferrer">LinkedIn Profile</a></li>
+            <li><a href="mailto:balabkowsalya@gmail.com">balabkowsalya@gmail.com</a></li>
+          </ul>
         </div>
       </div>
-    </footer>
 
-  </div>
+      <div class="footer-bottom">
+        <p class="copyright-text">
+          &copy; 2026 <strong>ShopEase</strong>. All rights reserved. Developed by <strong>Kowsalya B</strong> for <strong>InternCircle</strong>.
+        </p>
+        <div class="footer-badges">
+          <span class="tech-badge">HTML5</span>
+          <span class="tech-badge">CSS3 Flexbox & Grid</span>
+          <span class="tech-badge">Vanilla JavaScript</span>
+          <span class="tech-badge">LocalStorage</span>
+        </div>
+      </div>
+    </div>
+  </footer>
 
   <!-- Main JavaScript File -->
   <script src="script.js"></script>

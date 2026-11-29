@@ -1,554 +1,837 @@
 /**
  * ============================================================================
- * WEATHERNOW – LIVE METEOROLOGICAL DASHBOARD
+ * SHOPEASE – MINI E-COMMERCE WEB APPLICATION
  * InternCircle Web Development Internship Project
  * Author: Kowsalya B
  *
- * Technologies: HTML5, CSS3, Vanilla JavaScript, Fetch API, Async/Await
- * APIs: Open-Meteo Geocoding API & Open-Meteo Forecast API (Zero Keys Needed)
- *
  * Features:
- * 1. Search by city name with input validation and Enter-key support.
- * 2. Real-time meteorological data: Temp, Feels-like, Humidity, Wind, Pressure.
- * 3. WMO Weather Code Interpreter with rich vector SVG icons.
- * 4. Dynamically rendered 5-Day Weather Forecast (Min & Max temperatures).
- * 5. Recent Search History stored in LocalStorage with one-click re-search.
- * 6. Celsius (&deg;C) and Fahrenheit (&deg;F) unit toggle.
- * 7. Browser Geolocation API support.
- * 8. Loading state indicators and robust error handling.
+ * 1. Dynamic product rendering from JavaScript objects & arrays.
+ * 2. Category filtering & live substring search.
+ * 3. Sorting by featured, price (asc/desc), and customer ratings.
+ * 4. Add to Cart with real-time badge count updates.
+ * 5. Slide-over Cart Drawer with quantity increments, decrements, and removal.
+ * 6. Mathematical subtotal & grand total calculation.
+ * 7. LocalStorage synchronization using JSON.stringify & JSON.parse.
+ * 8. Order Checkout Review modal with shipping validation.
+ * 9. Order success confirmation receipt screen.
+ * 10. Toast notifications for immediate user feedback.
  * ============================================================================
  */
 
 document.addEventListener('DOMContentLoaded', () => {
-  // Constants & Storage Keys
-  const RECENT_CITIES_KEY = 'weathernow_recent_searches_v1';
-  const DEFAULT_CITY = 'Chennai';
+  // Storage Keys
+  const CART_STORAGE_KEY = 'shopease_cart_items_v1';
 
   // State Management
-  let currentUnit = 'C'; // 'C' or 'F'
-  let cachedWeatherData = null;
-  let cachedLocationData = null;
-  let recentCities = [];
+  let cart = [];
+  let currentCategory = 'all';
+  let searchQuery = '';
+  let currentSort = 'featured';
+
+  // --------------------------------------------------------------------------
+  // 1. PRODUCTS DATASET (Realistic items with rich metadata & custom SVG art)
+  // --------------------------------------------------------------------------
+  const products = [
+    {
+      id: 'prod_1',
+      name: 'NovaPro Wireless ANC Headphones',
+      category: 'Audio',
+      price: 4999,
+      strikePrice: 7999,
+      rating: 4.8,
+      reviews: 248,
+      badge: 'Best Seller',
+      badgeType: 'bestseller',
+      description: 'Hybrid Active Noise Cancellation with 40-hour battery life and ultra-low latency spatial audio.',
+      svgArt: `
+        <svg viewBox="0 0 100 100" class="product-svg-art">
+          <path d="M20 50 A30 30 0 0 1 80 50" fill="none" stroke="#9333ea" stroke-width="6" stroke-linecap="round"/>
+          <rect x="14" y="46" width="14" height="28" rx="7" fill="#0d1527"/>
+          <rect x="72" y="46" width="14" height="28" rx="7" fill="#0d1527"/>
+          <rect x="18" y="52" width="6" height="16" rx="3" fill="#a855f7"/>
+          <rect x="76" y="52" width="6" height="16" rx="3" fill="#a855f7"/>
+        </svg>
+      `
+    },
+    {
+      id: 'prod_2',
+      name: 'AeroWatch Ultra Smartwatch',
+      category: 'Wearables',
+      price: 3499,
+      strikePrice: 5999,
+      rating: 4.9,
+      reviews: 312,
+      badge: 'Trending',
+      badgeType: 'trending',
+      description: 'Retina AMOLED always-on display, multi-sport tracking, heart-rate analytics, and IP68 waterproof design.',
+      svgArt: `
+        <svg viewBox="0 0 100 100" class="product-svg-art">
+          <rect x="36" y="10" width="28" height="80" rx="6" fill="#1e293b"/>
+          <rect x="28" y="26" width="44" height="48" rx="12" fill="#0d1527" stroke="#7e22ce" stroke-width="2.5"/>
+          <circle cx="50" cy="50" r="14" fill="#121c33"/>
+          <line x1="50" y1="50" x2="50" y2="42" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="50" y1="50" x2="58" y2="50" stroke="#a855f7" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      `
+    },
+    {
+      id: 'prod_3',
+      name: 'Apex Mechanical Gaming Keyboard',
+      category: 'Computing',
+      price: 2899,
+      strikePrice: 4299,
+      rating: 4.7,
+      reviews: 184,
+      badge: 'Top Rated',
+      badgeType: 'new',
+      description: 'Hot-swappable linear switches, RGB per-key backlighting, PBT double-shot keycaps, and aircraft aluminum frame.',
+      svgArt: `
+        <svg viewBox="0 0 100 100" class="product-svg-art">
+          <rect x="10" y="32" width="80" height="38" rx="6" fill="#0d1527" stroke="#9333ea" stroke-width="2"/>
+          <rect x="16" y="38" width="10" height="8" rx="2" fill="#a855f7"/>
+          <rect x="30" y="38" width="10" height="8" rx="2" fill="#e2e8f0"/>
+          <rect x="44" y="38" width="10" height="8" rx="2" fill="#e2e8f0"/>
+          <rect x="58" y="38" width="10" height="8" rx="2" fill="#e2e8f0"/>
+          <rect x="72" y="38" width="10" height="8" rx="2" fill="#a855f7"/>
+          <rect x="26" y="52" width="48" height="8" rx="2" fill="#ec4899"/>
+        </svg>
+      `
+    },
+    {
+      id: 'prod_4',
+      name: 'TurboCharge 65W GaN Fast Charger',
+      category: 'Accessories',
+      price: 1499,
+      strikePrice: 2499,
+      rating: 4.8,
+      reviews: 95,
+      badge: 'Sale 40%',
+      badgeType: 'sale',
+      description: 'Triple-port Power Delivery (2x USB-C, 1x USB-A) fast charger compatible with laptops, phones, and tablets.',
+      svgArt: `
+        <svg viewBox="0 0 100 100" class="product-svg-art">
+          <rect x="25" y="24" width="50" height="52" rx="10" fill="#0d1527" stroke="#38bdf8" stroke-width="2"/>
+          <rect x="36" y="34" width="12" height="6" rx="2" fill="#94a3b8"/>
+          <rect x="52" y="34" width="12" height="6" rx="2" fill="#94a3b8"/>
+          <rect x="40" y="48" width="20" height="10" rx="3" fill="#38bdf8"/>
+          <polygon points="50 64 45 74 51 74 49 82 56 71 50 71" fill="#fbbf24"/>
+        </svg>
+      `
+    },
+    {
+      id: 'prod_5',
+      name: 'SonicWave True Wireless Earbuds',
+      category: 'Audio',
+      price: 1999,
+      strikePrice: 3499,
+      rating: 4.6,
+      reviews: 142,
+      badge: 'Trending',
+      badgeType: 'trending',
+      description: 'Deep bass drivers, dual beamforming microphones for crystal-clear calls, and compact fast-charging case.',
+      svgArt: `
+        <svg viewBox="0 0 100 100" class="product-svg-art">
+          <rect x="22" y="30" width="56" height="42" rx="18" fill="#0d1527" stroke="#7e22ce" stroke-width="2"/>
+          <circle cx="38" cy="50" r="7" fill="#a855f7"/>
+          <circle cx="62" cy="50" r="7" fill="#a855f7"/>
+          <line x1="38" y1="50" x2="38" y2="62" stroke="#e2e8f0" stroke-width="3" stroke-linecap="round"/>
+          <line x1="62" y1="50" x2="62" y2="62" stroke="#e2e8f0" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      `
+    },
+    {
+      id: 'prod_6',
+      name: 'PulseTrack GPS Fitness Band',
+      category: 'Wearables',
+      price: 1899,
+      strikePrice: 2999,
+      rating: 4.5,
+      reviews: 87,
+      badge: 'New Arrival',
+      badgeType: 'new',
+      description: 'Continuous SpO2 blood oxygen monitor, sleep cycle tracker, step counter, and 14-day extended battery endurance.',
+      svgArt: `
+        <svg viewBox="0 0 100 100" class="product-svg-art">
+          <rect x="40" y="10" width="20" height="80" rx="4" fill="#334155"/>
+          <rect x="34" y="28" width="32" height="44" rx="8" fill="#0d1527" stroke="#10b981" stroke-width="2"/>
+          <polyline points="40 50 46 44 50 56 54 48 60 52" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+      `
+    },
+    {
+      id: 'prod_7',
+      name: 'UltraGlide Wireless Ergonomic Mouse',
+      category: 'Computing',
+      price: 1299,
+      strikePrice: 1999,
+      rating: 4.7,
+      reviews: 119,
+      badge: 'Best Seller',
+      badgeType: 'bestseller',
+      description: 'Thumb rest contouring, silent tactile click switches, multi-device Bluetooth pairing, and rechargeable battery.',
+      svgArt: `
+        <svg viewBox="0 0 100 100" class="product-svg-art">
+          <path d="M35 24 C45 16, 55 16, 65 24 C74 34, 74 65, 62 76 C52 84, 42 82, 36 74 C30 65, 26 40, 35 24 Z" fill="#0d1527" stroke="#9333ea" stroke-width="2"/>
+          <rect x="47" y="28" width="6" height="14" rx="3" fill="#a855f7"/>
+        </svg>
+      `
+    },
+    {
+      id: 'prod_8',
+      name: 'TitanBraid 100W Magnetic USB-C Cable',
+      category: 'Accessories',
+      price: 699,
+      strikePrice: 1299,
+      rating: 4.9,
+      reviews: 203,
+      badge: 'Sale 45%',
+      badgeType: 'sale',
+      description: 'Military-grade braided nylon cable with 540-degree rotating magnetic tip and 480Mbps ultra-fast data transfer.',
+      svgArt: `
+        <svg viewBox="0 0 100 100" class="product-svg-art">
+          <path d="M25 50 Q50 20 75 50 T50 75" fill="none" stroke="#ec4899" stroke-width="6" stroke-linecap="round"/>
+          <rect x="16" y="44" width="14" height="12" rx="3" fill="#0d1527"/>
+          <rect x="70" y="44" width="14" height="12" rx="3" fill="#0d1527"/>
+        </svg>
+      `
+    }
+  ];
 
   // DOM Elements
-  const searchForm = document.getElementById('weather-search-form');
-  const cityInput = document.getElementById('city-search-input');
-  const clearSearchBtn = document.getElementById('clear-search-btn');
-  const geoLocationBtn = document.getElementById('geo-location-btn');
-  const statusAlertBox = document.getElementById('status-alert-box');
-  const recentPillsWrap = document.getElementById('recent-pills-wrap');
-  const loadingSpinner = document.getElementById('loading-spinner');
-  const weatherDisplay = document.getElementById('weather-display');
+  const productsGrid = document.getElementById('products-grid');
+  const emptyResultsState = document.getElementById('empty-results-state');
+  const resetFiltersBtn = document.getElementById('reset-filters-btn');
+  const categoryTabs = document.querySelectorAll('.category-tab');
+  const searchInput = document.getElementById('product-search-input');
+  const clearSearchBtn = document.getElementById('clear-catalog-search');
+  const sortSelect = document.getElementById('sort-select');
 
-  // Weather Display Elements
-  const cityNameEl = document.getElementById('city-name');
-  const cityCountryEl = document.getElementById('city-country');
-  const currentTimestampEl = document.getElementById('current-timestamp');
-  const currentTempEl = document.getElementById('current-temp');
-  const currentUnitLetterEl = document.getElementById('current-unit-letter');
-  const weatherConditionEl = document.getElementById('weather-condition');
-  const feelsLikeTextEl = document.getElementById('feels-like-text');
-  const weatherIconContainer = document.getElementById('weather-icon-container');
+  // Header & Navigation Elements
+  const headerCartCount = document.getElementById('header-cart-count');
+  const heroCartCount = document.getElementById('hero-cart-count');
+  const openCartBtn = document.getElementById('open-cart-btn');
+  const heroViewCartBtn = document.getElementById('hero-view-cart-btn');
+  const mobileToggle = document.getElementById('mobile-toggle');
+  const navMenu = document.getElementById('nav-menu');
 
-  // Metrics Elements
-  const metricFeelsLike = document.getElementById('metric-feels-like');
-  const metricHumidity = document.getElementById('metric-humidity');
-  const metricWind = document.getElementById('metric-wind');
-  const metricPressure = document.getElementById('metric-pressure');
-  const metricConditionIndex = document.getElementById('metric-condition-index');
+  // Cart Drawer Elements
+  const cartOverlay = document.getElementById('cart-overlay');
+  const closeCartBtn = document.getElementById('close-cart-btn');
+  const cartItemsList = document.getElementById('cart-items-list');
+  const emptyCartState = document.getElementById('empty-cart-state');
+  const cartDrawerFooter = document.getElementById('cart-drawer-footer');
+  const drawerItemCount = document.getElementById('drawer-item-count');
+  const cartSubtotal = document.getElementById('cart-subtotal');
+  const cartTotal = document.getElementById('cart-total');
+  const clearCartBtn = document.getElementById('clear-cart-btn');
+  const emptyShopNowBtn = document.getElementById('empty-shop-now-btn');
+  const proceedCheckoutBtn = document.getElementById('proceed-checkout-btn');
 
-  // Forecast Container
-  const forecastGrid = document.getElementById('forecast-grid');
+  // Checkout Modal Elements
+  const checkoutModal = document.getElementById('checkout-modal');
+  const closeCheckoutModal = document.getElementById('close-checkout-modal');
+  const checkoutForm = document.getElementById('checkout-form');
+  const checkoutViewForm = document.getElementById('checkout-view-form');
+  const checkoutViewSuccess = document.getElementById('checkout-view-success');
+  const modalItemCount = document.getElementById('modal-item-count');
+  const modalItemsPreview = document.getElementById('modal-items-preview');
+  const modalTotalAmount = document.getElementById('modal-total-amount');
+  const successCustomerName = document.getElementById('success-customer-name');
+  const receiptOrderId = document.getElementById('receipt-order-id');
+  const receiptAmountPaid = document.getElementById('receipt-amount-paid');
+  const successContinueBtn = document.getElementById('success-continue-btn');
 
-  // Unit Buttons
-  const unitCBtn = document.getElementById('unit-c-btn');
-  const unitFBtn = document.getElementById('unit-f-btn');
-
-  /* --------------------------------------------------------------------------
-     1. WMO WEATHER CODE INTERPRETER & SVG ICONS
-     -------------------------------------------------------------------------- */
-  const getWeatherInfo = (code, isDay = 1) => {
-    // Mapping standard WMO weather codes to user-friendly titles and custom SVGs
-    switch (code) {
-      case 0:
-        return {
-          title: 'Clear Sky',
-          iconSvg: `
-            <svg viewBox="0 0 64 64" width="100%" height="100%">
-              <circle cx="32" cy="32" r="14" fill="#f59e0b"/>
-              <g stroke="#f59e0b" stroke-width="3" stroke-linecap="round">
-                <line x1="32" y1="6" x2="32" y2="12"/>
-                <line x1="32" y1="52" x2="32" y2="58"/>
-                <line x1="6" y1="32" x2="12" y2="32"/>
-                <line x1="52" y1="32" x2="58" y2="32"/>
-                <line x1="13.6" y1="13.6" x2="17.8" y2="17.8"/>
-                <line x1="46.2" y1="46.2" x2="50.4" y2="50.4"/>
-                <line x1="13.6" y1="50.4" x2="17.8" y2="46.2"/>
-                <line x1="46.2" y1="17.8" x2="50.4" y2="13.6"/>
-              </g>
-            </svg>
-          `
-        };
-      case 1:
-      case 2:
-        return {
-          title: code === 1 ? 'Mainly Clear' : 'Partly Cloudy',
-          iconSvg: `
-            <svg viewBox="0 0 64 64" width="100%" height="100%">
-              <circle cx="24" cy="24" r="11" fill="#f59e0b"/>
-              <path d="M46 44a10 10 0 0 0-2-19.8A14 14 0 0 0 17 28a9 9 0 0 0-1 16z" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="1.5"/>
-            </svg>
-          `
-        };
-      case 3:
-        return {
-          title: 'Overcast',
-          iconSvg: `
-            <svg viewBox="0 0 64 64" width="100%" height="100%">
-              <path d="M48 46a11 11 0 0 0-3-21.6A16 16 0 0 0 16 30a10 10 0 0 0 0 16z" fill="#94a3b8" stroke="#64748b" stroke-width="1.5"/>
-            </svg>
-          `
-        };
-      case 45:
-      case 48:
-        return {
-          title: 'Foggy Conditions',
-          iconSvg: `
-            <svg viewBox="0 0 64 64" width="100%" height="100%">
-              <path d="M48 38a11 11 0 0 0-3-21.6A16 16 0 0 0 16 22a10 10 0 0 0 0 16z" fill="#cbd5e1"/>
-              <line x1="14" y1="46" x2="50" y2="46" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/>
-              <line x1="18" y1="52" x2="46" y2="52" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/>
-            </svg>
-          `
-        };
-      case 51:
-      case 53:
-      case 55:
-        return {
-          title: 'Light Drizzle',
-          iconSvg: `
-            <svg viewBox="0 0 64 64" width="100%" height="100%">
-              <path d="M46 36a10 10 0 0 0-2-19.8A14 14 0 0 0 17 20a9 9 0 0 0-1 16z" fill="#cbd5e1"/>
-              <line x1="22" y1="42" x2="20" y2="48" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round"/>
-              <line x1="32" y1="42" x2="30" y2="48" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round"/>
-              <line x1="42" y1="42" x2="40" y2="48" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round"/>
-            </svg>
-          `
-        };
-      case 61:
-      case 63:
-      case 65:
-      case 80:
-      case 81:
-      case 82:
-        return {
-          title: code >= 65 || code === 82 ? 'Heavy Rain' : 'Moderate Rain',
-          iconSvg: `
-            <svg viewBox="0 0 64 64" width="100%" height="100%">
-              <path d="M46 34a10 10 0 0 0-2-19.8A14 14 0 0 0 17 18a9 9 0 0 0-1 16z" fill="#94a3b8"/>
-              <line x1="22" y1="40" x2="18" y2="52" stroke="#2563eb" stroke-width="3" stroke-linecap="round"/>
-              <line x1="32" y1="40" x2="28" y2="52" stroke="#2563eb" stroke-width="3" stroke-linecap="round"/>
-              <line x1="42" y1="40" x2="38" y2="52" stroke="#2563eb" stroke-width="3" stroke-linecap="round"/>
-            </svg>
-          `
-        };
-      case 71:
-      case 73:
-      case 75:
-      case 85:
-      case 86:
-        return {
-          title: 'Snowfall',
-          iconSvg: `
-            <svg viewBox="0 0 64 64" width="100%" height="100%">
-              <path d="M46 34a10 10 0 0 0-2-19.8A14 14 0 0 0 17 18a9 9 0 0 0-1 16z" fill="#e2e8f0"/>
-              <circle cx="22" cy="46" r="2.5" fill="#38bdf8"/>
-              <circle cx="32" cy="46" r="2.5" fill="#38bdf8"/>
-              <circle cx="42" cy="46" r="2.5" fill="#38bdf8"/>
-            </svg>
-          `
-        };
-      case 95:
-      case 96:
-      case 99:
-        return {
-          title: 'Thunderstorm',
-          iconSvg: `
-            <svg viewBox="0 0 64 64" width="100%" height="100%">
-              <path d="M46 32a10 10 0 0 0-2-19.8A14 14 0 0 0 17 16a9 9 0 0 0-1 16z" fill="#475569"/>
-              <polygon points="30 36 22 48 30 48 26 58 40 44 32 44" fill="#fbbf24"/>
-            </svg>
-          `
-        };
-      default:
-        return {
-          title: 'Partly Cloudy',
-          iconSvg: `
-            <svg viewBox="0 0 64 64" width="100%" height="100%">
-              <circle cx="24" cy="24" r="10" fill="#f59e0b"/>
-              <path d="M46 42a9 9 0 0 0-2-17.8A13 13 0 0 0 18 26a8 8 0 0 0-1 16z" fill="#e2e8f0"/>
-            </svg>
-          `
-        };
-    }
-  };
+  // Toast Container
+  const toastContainer = document.getElementById('toast-container');
 
   /* --------------------------------------------------------------------------
-     2. TEMPERATURE CONVERSION UTILITIES
+     2. LOCALSTORAGE CART PERSISTENCE (JSON.stringify & JSON.parse)
      -------------------------------------------------------------------------- */
-  const convertTemp = (celsius) => {
-    if (celsius === null || celsius === undefined) return '--';
-    if (currentUnit === 'F') {
-      return Math.round((celsius * 9) / 5 + 32);
-    }
-    return Math.round(celsius);
-  };
-
-  /* --------------------------------------------------------------------------
-     3. ALERTS & NOTIFICATIONS
-     -------------------------------------------------------------------------- */
-  const showAlert = (message, type = 'error') => {
-    if (!statusAlertBox) return;
-    statusAlertBox.className = `status-alert-box visible ${type}`;
-    statusAlertBox.innerHTML = `
-      <svg viewBox="0 0 20 20" fill="currentColor" width="18" height="18">
-        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
-      </svg>
-      <span>${escapeHtml(message)}</span>
-    `;
-  };
-
-  const hideAlert = () => {
-    if (!statusAlertBox) return;
-    statusAlertBox.className = 'status-alert-box';
-    statusAlertBox.innerHTML = '';
-  };
-
-  /* --------------------------------------------------------------------------
-     4. RECENT SEARCHES MANAGEMENT (LOCALSTORAGE)
-     -------------------------------------------------------------------------- */
-  const loadRecentSearches = () => {
+  const loadCartFromStorage = () => {
     try {
-      const data = localStorage.getItem(RECENT_CITIES_KEY);
-      recentCities = data ? JSON.parse(data) : ['Chennai', 'London', 'Tokyo', 'New York'];
+      const stored = localStorage.getItem(CART_STORAGE_KEY);
+      if (stored) {
+        cart = JSON.parse(stored);
+      } else {
+        // Pre-seed 1 item so users see a populated state immediately
+        cart = [
+          {
+            id: 'prod_1',
+            quantity: 1
+          }
+        ];
+        saveCartToStorage();
+      }
     } catch (err) {
-      recentCities = ['Chennai', 'London', 'Tokyo'];
+      console.warn('LocalStorage parse error:', err);
+      cart = [];
     }
-    renderRecentSearches();
+    updateCartUI();
   };
 
-  const saveRecentCity = (cityName) => {
-    if (!cityName) return;
-    // Remove if already exists (case-insensitive)
-    recentCities = recentCities.filter(c => c.toLowerCase() !== cityName.toLowerCase());
-    // Prepend to top
-    recentCities.unshift(cityName);
-    // Keep top 6
-    if (recentCities.length > 6) recentCities.pop();
+  const saveCartToStorage = () => {
     try {
-      localStorage.setItem(RECENT_CITIES_KEY, JSON.stringify(recentCities));
+      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
     } catch (err) {
       console.warn('LocalStorage save error:', err);
     }
-    renderRecentSearches();
-  };
-
-  const renderRecentSearches = () => {
-    if (!recentPillsWrap) return;
-    recentPillsWrap.innerHTML = '';
-
-    recentCities.forEach(city => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'recent-pill-btn';
-      btn.textContent = city;
-      btn.addEventListener('click', () => {
-        cityInput.value = city;
-        fetchWeatherByCity(city);
-      });
-      recentPillsWrap.appendChild(btn);
-    });
   };
 
   /* --------------------------------------------------------------------------
-     5. ASYNC/AWAIT FETCH API IMPLEMENTATION
+     3. RENDER PRODUCTS CATALOG WITH FILTERS & SORTING
      -------------------------------------------------------------------------- */
-  /**
-   * Step 1: Geocode City Name -> Lat, Lon, Country
-   */
-  const geocodeCity = async (cityName) => {
-    const cleanQuery = cityName.trim();
-    if (!cleanQuery) throw new Error('Please enter a valid city name.');
-
-    const geocodingUrl = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cleanQuery)}&count=1&language=en&format=json`;
-    const response = await fetch(geocodingUrl);
-
-    if (!response.ok) {
-      throw new Error(`Geocoding service unavailable (HTTP ${response.status}).`);
-    }
-
-    const data = await response.json();
-    if (!data.results || data.results.length === 0) {
-      throw new Error(`City "${cleanQuery}" could not be found. Please check spelling.`);
-    }
-
-    const result = data.results[0];
-    return {
-      name: result.name,
-      country: result.country || '',
-      admin1: result.admin1 || '',
-      latitude: result.latitude,
-      longitude: result.longitude
-    };
-  };
-
-  /**
-   * Step 2: Fetch Live Weather & 5-Day Forecast
-   */
-  const fetchWeatherData = async (latitude, longitude) => {
-    const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,surface_pressure,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=6`;
-    const response = await fetch(weatherUrl);
-
-    if (!response.ok) {
-      throw new Error(`Weather service unavailable (HTTP ${response.status}).`);
-    }
-
-    return await response.json();
-  };
-
-  /**
-   * Master Workflow: Search City -> Geocode -> Fetch Weather -> Render
-   */
-  const fetchWeatherByCity = async (cityName) => {
-    hideAlert();
-    setLoadingState(true);
-
-    try {
-      const location = await geocodeCity(cityName);
-      const weather = await fetchWeatherData(location.latitude, location.longitude);
-
-      cachedLocationData = location;
-      cachedWeatherData = weather;
-
-      renderCurrentWeather(location, weather);
-      renderForecast(weather);
-      saveRecentCity(location.name);
-    } catch (error) {
-      console.error('Weather Fetch Error:', error);
-      showAlert(error.message || 'An error occurred while fetching weather data.');
-    } finally {
-      setLoadingState(false);
-    }
-  };
-
-  /**
-   * Geolocation Reverse Search
-   */
-  const fetchWeatherByCoords = async (lat, lon) => {
-    hideAlert();
-    setLoadingState(true);
-
-    try {
-      const weather = await fetchWeatherData(lat, lon);
-      const location = {
-        name: 'My Current Location',
-        country: `Lat: ${lat.toFixed(2)}°, Lon: ${lon.toFixed(2)}°`,
-        admin1: ''
-      };
-
-      cachedLocationData = location;
-      cachedWeatherData = weather;
-
-      renderCurrentWeather(location, weather);
-      renderForecast(weather);
-    } catch (error) {
-      console.error('Coordinates Weather Error:', error);
-      showAlert('Could not retrieve weather for your coordinates.');
-    } finally {
-      setLoadingState(false);
-    }
-  };
-
-  /* --------------------------------------------------------------------------
-     6. DOM MANIPULATION & RENDERING
-     -------------------------------------------------------------------------- */
-  const setLoadingState = (isLoading) => {
-    if (loadingSpinner) loadingSpinner.style.display = isLoading ? 'flex' : 'none';
-    if (weatherDisplay) weatherDisplay.style.opacity = isLoading ? '0.35' : '1';
-  };
-
-  /**
-   * Render Current Weather Card
-   */
-  const renderCurrentWeather = (location, weather) => {
-    const current = weather.current;
-    if (!current) return;
-
-    // Location & Time
-    if (cityNameEl) cityNameEl.textContent = location.name;
-    if (cityCountryEl) {
-      const parts = [location.admin1, location.country].filter(Boolean);
-      cityCountryEl.textContent = parts.join(', ');
-    }
-
-    if (currentTimestampEl) {
-      const now = new Date();
-      currentTimestampEl.textContent = `Updated ${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
-    }
-
-    // Temperature & Condition
-    const weatherInfo = getWeatherInfo(current.weather_code);
-    if (currentTempEl) currentTempEl.textContent = convertTemp(current.temperature_2m);
-    if (currentUnitLetterEl) currentUnitLetterEl.textContent = currentUnit;
-    if (weatherConditionEl) weatherConditionEl.textContent = weatherInfo.title;
-
-    if (feelsLikeTextEl) {
-      const feelsLikeConverted = convertTemp(current.apparent_temperature);
-      feelsLikeTextEl.textContent = `Feels like ${feelsLikeConverted}°${currentUnit} • Atmospheric readings updated`;
-    }
-
-    if (weatherIconContainer) {
-      weatherIconContainer.innerHTML = weatherInfo.iconSvg;
-    }
-
-    // Detailed Metrics (5 cards)
-    if (metricFeelsLike) metricFeelsLike.textContent = `${convertTemp(current.apparent_temperature)}°${currentUnit}`;
-    if (metricHumidity) metricHumidity.textContent = `${current.relative_humidity_2m}%`;
-    if (metricWind) metricWind.textContent = `${Math.round(current.wind_speed_10m)} km/h`;
-    if (metricPressure) metricPressure.textContent = `${Math.round(current.surface_pressure)} hPa`;
-    if (metricConditionIndex) {
-      const indexText = current.relative_humidity_2m > 80 ? 'High Humidity' : (current.wind_speed_10m > 25 ? 'Breezy' : 'Comfortable');
-      metricConditionIndex.textContent = indexText;
-    }
-  };
-
-  /**
-   * Render 5-Day Forecast Grid
-   */
-  const renderForecast = (weather) => {
-    if (!forecastGrid || !weather.daily) return;
-    forecastGrid.innerHTML = '';
-
-    const daily = weather.daily;
-    const daysCount = Math.min(daily.time.length, 6);
-
-    // Skip index 0 (today) to display the next 5 days
-    for (let i = 1; i < daysCount; i++) {
-      const dateStr = daily.time[i];
-      const dateObj = new Date(dateStr);
-      const dayName = dateObj.toLocaleDateString('en-US', { weekday: 'short' });
-      const monthDay = dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-
-      const wCode = daily.weather_code[i];
-      const wInfo = getWeatherInfo(wCode);
-      const maxTemp = convertTemp(daily.temperature_2m_max[i]);
-      const minTemp = convertTemp(daily.temperature_2m_min[i]);
-
-      const card = document.createElement('div');
-      card.className = 'forecast-day-card';
-      card.innerHTML = `
-        <h4 class="forecast-day-title">${dayName}</h4>
-        <span class="forecast-date-label">${monthDay}</span>
-        <div class="forecast-icon-box" aria-hidden="true">
-          ${wInfo.iconSvg}
-        </div>
-        <span class="forecast-condition-name">${wInfo.title}</span>
-        <div class="forecast-temps-row">
-          <span class="temp-high" title="Maximum Temperature">${maxTemp}&deg;</span>
-          <span class="temp-low" title="Minimum Temperature">${minTemp}&deg;</span>
-        </div>
-      `;
-
-      forecastGrid.appendChild(card);
-    }
-  };
-
-  /* --------------------------------------------------------------------------
-     7. TEMPERATURE UNIT TOGGLE (&deg;C / &deg;F)
-     -------------------------------------------------------------------------- */
-  const setTemperatureUnit = (unit) => {
-    if (currentUnit === unit) return;
-    currentUnit = unit;
-
-    if (unit === 'C') {
-      unitCBtn.classList.add('active');
-      unitCBtn.setAttribute('aria-pressed', 'true');
-      unitFBtn.classList.remove('active');
-      unitFBtn.setAttribute('aria-pressed', 'false');
-    } else {
-      unitFBtn.classList.add('active');
-      unitFBtn.setAttribute('aria-pressed', 'true');
-      unitCBtn.classList.remove('active');
-      unitCBtn.setAttribute('aria-pressed', 'false');
-    }
-
-    // Re-render currently cached data without network roundtrip
-    if (cachedLocationData && cachedWeatherData) {
-      renderCurrentWeather(cachedLocationData, cachedWeatherData);
-      renderForecast(cachedWeatherData);
-    }
-  };
-
-  if (unitCBtn) unitCBtn.addEventListener('click', () => setTemperatureUnit('C'));
-  if (unitFBtn) unitFBtn.addEventListener('click', () => setTemperatureUnit('F'));
-
-  /* --------------------------------------------------------------------------
-     8. SEARCH FORM & INPUT EVENT LISTENERS
-     -------------------------------------------------------------------------- */
-  if (searchForm) {
-    searchForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const query = cityInput.value.trim();
-      if (!query) {
-        showAlert('Please enter a city name to search.', 'error');
-        cityInput.focus();
-        return;
-      }
-      fetchWeatherByCity(query);
-    });
-  }
-
-  // Clear button visibility & action
-  if (cityInput && clearSearchBtn) {
-    cityInput.addEventListener('input', () => {
-      clearSearchBtn.style.display = cityInput.value.length > 0 ? 'block' : 'none';
-      if (cityInput.value.length === 0) hideAlert();
+  const renderCatalog = () => {
+    // 1. Filter by category
+    let filtered = products.filter(item => {
+      if (currentCategory === 'all') return true;
+      return item.category.toLowerCase() === currentCategory.toLowerCase();
     });
 
-    clearSearchBtn.addEventListener('click', () => {
-      cityInput.value = '';
-      clearSearchBtn.style.display = 'none';
-      cityInput.focus();
-      hideAlert();
-    });
-  }
-
-  // Geolocation Button
-  if (geoLocationBtn) {
-    geoLocationBtn.addEventListener('click', () => {
-      if (!navigator.geolocation) {
-        showAlert('Geolocation is not supported by your browser.', 'error');
-        return;
-      }
-
-      showAlert('Detecting your GPS location...', 'info');
-      navigator.geolocation.getCurrentPosition(
-        (position) => {
-          hideAlert();
-          fetchWeatherByCoords(position.coords.latitude, position.coords.longitude);
-        },
-        (error) => {
-          console.warn('Geolocation Error:', error);
-          showAlert('Location access was denied or timed out. Please search manually.', 'error');
-        },
-        { timeout: 8000 }
+    // 2. Filter by search query
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase().trim();
+      filtered = filtered.filter(item => 
+        item.name.toLowerCase().includes(q) || 
+        item.description.toLowerCase().includes(q) ||
+        item.category.toLowerCase().includes(q)
       );
+    }
+
+    // 3. Sort items
+    if (currentSort === 'price-low') {
+      filtered.sort((a, b) => a.price - b.price);
+    } else if (currentSort === 'price-high') {
+      filtered.sort((a, b) => b.price - a.price);
+    } else if (currentSort === 'rating') {
+      filtered.sort((a, b) => b.rating - a.rating);
+    }
+
+    // Render results or empty state
+    productsGrid.innerHTML = '';
+    if (filtered.length === 0) {
+      emptyResultsState.style.display = 'block';
+      productsGrid.style.display = 'none';
+    } else {
+      emptyResultsState.style.display = 'none';
+      productsGrid.style.display = 'grid';
+
+      filtered.forEach(product => {
+        const card = document.createElement('article');
+        card.className = 'product-card';
+        card.dataset.id = product.id;
+
+        card.innerHTML = `
+          <span class="product-badge-tag badge-${product.badgeType}">${product.badge}</span>
+          <div class="product-image-container">
+            ${product.svgArt}
+          </div>
+          <div class="product-info-wrap">
+            <span class="product-category-label">${product.category}</span>
+            <h3 class="product-title">${product.name}</h3>
+            <div class="rating-row">
+              <span class="stars-icon">★★★★★</span>
+              <span class="rating-score">${product.rating}</span>
+              <span class="rating-count">(${product.reviews})</span>
+            </div>
+            <p class="product-description-text">${product.description}</p>
+            <div class="product-action-footer">
+              <div class="product-price-box">
+                <span class="current-price">₹${product.price.toLocaleString('en-IN')}</span>
+                <span class="original-strike-price">₹${product.strikePrice.toLocaleString('en-IN')}</span>
+              </div>
+              <button type="button" class="add-cart-btn" data-id="${product.id}" aria-label="Add ${product.name} to cart">
+                <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16">
+                  <path d="M3 1a1 1 0 000 2h1.22l.305 1.222a.997.997 0 00.01.042l1.358 5.43-.893.892C3.74 11.846 4.632 14 6.414 14H15a1 1 0 000-2H6.414l1-1H14a1 1 0 00.894-.553l3-6A1 1 0 0017 3H6.28l-.31-1.243A1 1 0 005 1H3zM16 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM6.5 18a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/>
+                </svg>
+                <span>Add</span>
+              </button>
+            </div>
+          </div>
+        `;
+
+        productsGrid.appendChild(card);
+      });
+    }
+
+    updateCategoryCounts();
+  };
+
+  /**
+   * Update category tab badge count numbers
+   */
+  const updateCategoryCounts = () => {
+    const counts = {
+      all: products.length,
+      Audio: products.filter(p => p.category === 'Audio').length,
+      Wearables: products.filter(p => p.category === 'Wearables').length,
+      Accessories: products.filter(p => p.category === 'Accessories').length,
+      Computing: products.filter(p => p.category === 'Computing').length
+    };
+
+    const countAll = document.getElementById('cat-count-all');
+    const countAudio = document.getElementById('cat-count-audio');
+    const countWearables = document.getElementById('cat-count-wearables');
+    const countAccessories = document.getElementById('cat-count-accessories');
+    const countComputing = document.getElementById('cat-count-computing');
+
+    if (countAll) countAll.textContent = counts.all;
+    if (countAudio) countAudio.textContent = counts.Audio;
+    if (countWearables) countWearables.textContent = counts.Wearables;
+    if (countAccessories) countAccessories.textContent = counts.Accessories;
+    if (countComputing) countComputing.textContent = counts.Computing;
+  };
+
+  /* --------------------------------------------------------------------------
+     4. CART ACTIONS & MATHEMATICAL CALCULATIONS
+     -------------------------------------------------------------------------- */
+  /**
+   * Add Item to Cart
+   */
+  const addToCart = (productId) => {
+    const product = products.find(p => p.id === productId);
+    if (!product) return;
+
+    const existingIndex = cart.findIndex(item => item.id === productId);
+    if (existingIndex > -1) {
+      cart[existingIndex].quantity += 1;
+    } else {
+      cart.push({
+        id: productId,
+        quantity: 1
+      });
+    }
+
+    saveCartToStorage();
+    updateCartUI();
+    showToast(`Added "${product.name}" to bag!`, 'success');
+  };
+
+  /**
+   * Increase item quantity
+   */
+  const increaseQuantity = (productId) => {
+    const item = cart.find(i => i.id === productId);
+    if (item) {
+      item.quantity += 1;
+      saveCartToStorage();
+      updateCartUI();
+    }
+  };
+
+  /**
+   * Decrease item quantity
+   */
+  const decreaseQuantity = (productId) => {
+    const index = cart.findIndex(i => i.id === productId);
+    if (index > -1) {
+      if (cart[index].quantity > 1) {
+        cart[index].quantity -= 1;
+      } else {
+        // Remove item if count reaches zero
+        const removedItem = products.find(p => p.id === productId);
+        cart.splice(index, 1);
+        showToast(`Removed "${removedItem ? removedItem.name : 'Item'}" from bag`, 'remove');
+      }
+      saveCartToStorage();
+      updateCartUI();
+    }
+  };
+
+  /**
+   * Remove item directly
+   */
+  const removeFromCart = (productId) => {
+    const removedItem = products.find(p => p.id === productId);
+    cart = cart.filter(i => i.id !== productId);
+    saveCartToStorage();
+    updateCartUI();
+    showToast(`Removed "${removedItem ? removedItem.name : 'Item'}" from bag`, 'remove');
+  };
+
+  /**
+   * Clear all items in cart
+   */
+  const clearCart = () => {
+    if (cart.length === 0) return;
+    cart = [];
+    saveCartToStorage();
+    updateCartUI();
+    showToast('Your shopping bag has been cleared', 'remove');
+  };
+
+  /**
+   * Update Cart UI, Badges, and Totals
+   */
+  const updateCartUI = () => {
+    const totalCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+
+    // Update Header and Hero Badges
+    if (headerCartCount) headerCartCount.textContent = totalCount;
+    if (heroCartCount) heroCartCount.textContent = totalCount;
+    if (drawerItemCount) drawerItemCount.textContent = `${totalCount} item${totalCount === 1 ? '' : 's'}`;
+
+    // Render Drawer List
+    cartItemsList.innerHTML = '';
+    let subtotal = 0;
+
+    if (cart.length === 0) {
+      emptyCartState.classList.add('visible');
+      cartItemsList.style.display = 'none';
+      cartDrawerFooter.style.display = 'none';
+    } else {
+      emptyCartState.classList.remove('visible');
+      cartItemsList.style.display = 'flex';
+      cartDrawerFooter.style.display = 'block';
+
+      cart.forEach(cartItem => {
+        const product = products.find(p => p.id === cartItem.id);
+        if (!product) return;
+
+        const lineTotal = product.price * cartItem.quantity;
+        subtotal += lineTotal;
+
+        const li = document.createElement('li');
+        li.className = 'cart-item-row';
+        li.innerHTML = `
+          <div class="cart-thumb">
+            ${product.svgArt}
+          </div>
+          <div class="cart-item-details">
+            <h4 class="cart-item-title">${product.name}</h4>
+            <div class="cart-item-unit-price">₹${product.price.toLocaleString('en-IN')} each</div>
+            <div class="qty-controls-row">
+              <button type="button" class="qty-btn btn-decrease" data-id="${product.id}" aria-label="Decrease quantity">&minus;</button>
+              <span class="qty-display-value">${cartItem.quantity}</span>
+              <button type="button" class="qty-btn btn-increase" data-id="${product.id}" aria-label="Increase quantity">&plus;</button>
+            </div>
+          </div>
+          <div class="cart-item-right">
+            <span class="cart-line-total">₹${lineTotal.toLocaleString('en-IN')}</span>
+            <button type="button" class="remove-cart-item-btn" data-id="${product.id}" aria-label="Remove item">
+              <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16">
+                <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd"/>
+              </svg>
+            </button>
+          </div>
+        `;
+
+        cartItemsList.appendChild(li);
+      });
+    }
+
+    // Update Totals
+    if (cartSubtotal) cartSubtotal.textContent = `₹${subtotal.toLocaleString('en-IN')}`;
+    if (cartTotal) cartTotal.textContent = `₹${subtotal.toLocaleString('en-IN')}`;
+  };
+
+  /* --------------------------------------------------------------------------
+     5. CART DRAWER & CHECKOUT MODAL TOGGLES
+     -------------------------------------------------------------------------- */
+  const openCartDrawer = () => {
+    cartOverlay.classList.add('active');
+    document.body.style.overflow = 'hidden';
+  };
+
+  const closeCartDrawer = () => {
+    cartOverlay.classList.remove('active');
+    document.body.style.overflow = '';
+  };
+
+  if (openCartBtn) openCartBtn.addEventListener('click', openCartDrawer);
+  if (heroViewCartBtn) heroViewCartBtn.addEventListener('click', openCartDrawer);
+  if (closeCartBtn) closeCartBtn.addEventListener('click', closeCartDrawer);
+  if (emptyShopNowBtn) {
+    emptyShopNowBtn.addEventListener('click', () => {
+      closeCartDrawer();
+      window.location.hash = '#catalog';
+    });
+  }
+
+  // Close drawer when clicking outside
+  if (cartOverlay) {
+    cartOverlay.addEventListener('click', (e) => {
+      if (e.target === cartOverlay) {
+        closeCartDrawer();
+      }
     });
   }
 
   /* --------------------------------------------------------------------------
-     9. UTILITY SANITIZATION
+     6. CHECKOUT MODAL REVIEW & SUBMISSION WORKFLOW
      -------------------------------------------------------------------------- */
+  const openCheckoutModal = () => {
+    if (cart.length === 0) {
+      showToast('Your shopping bag is empty!', 'remove');
+      return;
+    }
+
+    closeCartDrawer();
+
+    // Populate Order Review List
+    modalItemsPreview.innerHTML = '';
+    let total = 0;
+    let totalItems = 0;
+
+    cart.forEach(item => {
+      const product = products.find(p => p.id === item.id);
+      if (!product) return;
+
+      const lineTotal = product.price * item.quantity;
+      total += lineTotal;
+      totalItems += item.quantity;
+
+      const row = document.createElement('div');
+      row.className = 'mini-preview-row';
+      row.innerHTML = `
+        <span class="mini-preview-name">${item.quantity}x ${product.name}</span>
+        <span class="mini-preview-total">₹${lineTotal.toLocaleString('en-IN')}</span>
+      `;
+      modalItemsPreview.appendChild(row);
+    });
+
+    if (modalItemCount) modalItemCount.textContent = totalItems;
+    if (modalTotalAmount) modalTotalAmount.textContent = `₹${total.toLocaleString('en-IN')}`;
+
+    // Reset view to Form
+    checkoutViewForm.style.display = 'block';
+    checkoutViewSuccess.style.display = 'none';
+
+    checkoutModal.classList.add('active');
+    document.body.style.overflow = 'hidden';
+  };
+
+  const closeCheckoutModalHandler = () => {
+    checkoutModal.classList.remove('active');
+    document.body.style.overflow = '';
+  };
+
+  if (proceedCheckoutBtn) proceedCheckoutBtn.addEventListener('click', openCheckoutModal);
+  if (closeCheckoutModal) closeCheckoutModal.addEventListener('click', closeCheckoutModalHandler);
+
+  if (checkoutModal) {
+    checkoutModal.addEventListener('click', (e) => {
+      if (e.target === checkoutModal) {
+        closeCheckoutModalHandler();
+      }
+    });
+  }
+
+  // Handle Checkout Form Submission
+  if (checkoutForm) {
+    checkoutForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      const nameInput = document.getElementById('cust-name');
+      const emailInput = document.getElementById('cust-email');
+      const addressInput = document.getElementById('cust-address');
+
+      const nameVal = nameInput.value.trim();
+      const emailVal = emailInput.value.trim();
+      const addressVal = addressInput.value.trim();
+
+      if (!nameVal || !emailVal || !addressVal) {
+        showToast('Please fill in all required shipping fields', 'remove');
+        return;
+      }
+
+      // Calculate paid total
+      const totalPaid = cart.reduce((sum, item) => {
+        const prod = products.find(p => p.id === item.id);
+        return sum + (prod ? prod.price * item.quantity : 0);
+      }, 0);
+
+      // Generate random order reference
+      const orderRef = '#ORD-' + Math.floor(10000 + Math.random() * 90000);
+
+      // Populate Success Screen
+      if (successCustomerName) successCustomerName.textContent = nameVal;
+      if (receiptOrderId) receiptOrderId.textContent = orderRef;
+      if (receiptAmountPaid) receiptAmountPaid.textContent = `₹${totalPaid.toLocaleString('en-IN')}`;
+
+      // Switch views
+      checkoutViewForm.style.display = 'none';
+      checkoutViewSuccess.style.display = 'block';
+
+      // Clear the Cart
+      cart = [];
+      saveCartToStorage();
+      updateCartUI();
+
+      // Show confirmation toast
+      showToast(`Order ${orderRef} confirmed! Delivery in 2-3 business days.`, 'success');
+    });
+  }
+
+  if (successContinueBtn) {
+    successContinueBtn.addEventListener('click', () => {
+      closeCheckoutModalHandler();
+      window.location.hash = '#catalog';
+    });
+  }
+
+  // Close modals on Escape key
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if (cartOverlay.classList.contains('active')) closeCartDrawer();
+      if (checkoutModal.classList.contains('active')) closeCheckoutModalHandler();
+    }
+  });
+
+  /* --------------------------------------------------------------------------
+     7. EVENT DELEGATION FOR DYNAMIC BUTTONS
+     -------------------------------------------------------------------------- */
+  // 1. Add to Cart clicks from Catalog Grid
+  productsGrid.addEventListener('click', (e) => {
+    const btn = e.target.closest('.add-cart-btn');
+    if (btn) {
+      const prodId = btn.dataset.id;
+      addToCart(prodId);
+    }
+  });
+
+  // 2. Quantity adjustments and Item Removal in Cart Drawer
+  cartItemsList.addEventListener('click', (e) => {
+    const increaseBtn = e.target.closest('.btn-increase');
+    const decreaseBtn = e.target.closest('.btn-decrease');
+    const removeBtn = e.target.closest('.remove-cart-item-btn');
+
+    if (increaseBtn) {
+      increaseQuantity(increaseBtn.dataset.id);
+    } else if (decreaseBtn) {
+      decreaseQuantity(decreaseBtn.dataset.id);
+    } else if (removeBtn) {
+      removeFromCart(removeBtn.dataset.id);
+    }
+  });
+
+  if (clearCartBtn) clearCartBtn.addEventListener('click', clearCart);
+
+  /* --------------------------------------------------------------------------
+     8. CATEGORIES, SEARCH, SORTING & MOBILE MENU
+     -------------------------------------------------------------------------- */
+  // Category tabs
+  categoryTabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      categoryTabs.forEach(t => {
+        t.classList.remove('active');
+        t.setAttribute('aria-selected', 'false');
+      });
+
+      tab.classList.add('active');
+      tab.setAttribute('aria-selected', 'true');
+
+      currentCategory = tab.dataset.category || 'all';
+      renderCatalog();
+    });
+  });
+
+  // Search input
+  if (searchInput) {
+    searchInput.addEventListener('input', () => {
+      searchQuery = searchInput.value;
+      if (clearSearchBtn) {
+        clearSearchBtn.style.display = searchQuery.length > 0 ? 'block' : 'none';
+      }
+      renderCatalog();
+    });
+  }
+
+  if (clearSearchBtn) {
+    clearSearchBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      searchQuery = '';
+      clearSearchBtn.style.display = 'none';
+      searchInput.focus();
+      renderCatalog();
+    });
+  }
+
+  // Sort dropdown
+  if (sortSelect) {
+    sortSelect.addEventListener('change', () => {
+      currentSort = sortSelect.value;
+      renderCatalog();
+    });
+  }
+
+  // Reset Filters button
+  if (resetFiltersBtn) {
+    resetFiltersBtn.addEventListener('click', () => {
+      currentCategory = 'all';
+      searchQuery = '';
+      if (searchInput) searchInput.value = '';
+      if (clearSearchBtn) clearSearchBtn.style.display = 'none';
+
+      categoryTabs.forEach(t => {
+        const isAll = t.dataset.category === 'all';
+        t.classList.toggle('active', isAll);
+        t.setAttribute('aria-selected', String(isAll));
+      });
+
+      renderCatalog();
+    });
+  }
+
+  // Mobile menu toggle
+  if (mobileToggle && navMenu) {
+    mobileToggle.addEventListener('click', () => {
+      const isOpen = navMenu.classList.toggle('open');
+      mobileToggle.classList.toggle('open', isOpen);
+      mobileToggle.setAttribute('aria-expanded', String(isOpen));
+    });
+
+    navMenu.querySelectorAll('.nav-link').forEach(link => {
+      link.addEventListener('click', () => {
+        navMenu.classList.remove('open');
+        mobileToggle.classList.remove('open');
+        mobileToggle.setAttribute('aria-expanded', 'false');
+      });
+    });
+  }
+
+  // Header scroll shadow
+  window.addEventListener('scroll', () => {
+    const scrollY = window.pageYOffset || document.documentElement.scrollTop;
+    if (header) {
+      if (scrollY > 20) {
+        header.classList.add('scrolled');
+      } else {
+        header.classList.remove('scrolled');
+      }
+    }
+  }, { passive: true });
+
+  /* --------------------------------------------------------------------------
+     9. TOAST NOTIFICATIONS
+     -------------------------------------------------------------------------- */
+  function showToast(message, type = 'success') {
+    if (!toastContainer) return;
+
+    const toast = document.createElement('div');
+    toast.className = `toast toast-${type}`;
+
+    let iconSvg = '';
+    if (type === 'success') {
+      iconSvg = `<svg viewBox="0 0 20 20" fill="currentColor" width="18" height="18"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>`;
+    } else {
+      iconSvg = `<svg viewBox="0 0 20 20" fill="currentColor" width="18" height="18"><path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>`;
+    }
+
+    toast.innerHTML = `
+      ${iconSvg}
+      <span>${escapeHtml(message)}</span>
+    `;
+
+    toastContainer.appendChild(toast);
+
+    setTimeout(() => {
+      toast.style.animation = 'toastSlideIn 0.25s ease-in reverse forwards';
+      setTimeout(() => {
+        if (toast.parentNode) toast.parentNode.removeChild(toast);
+      }, 250);
+    }, 2800);
+  }
+
   function escapeHtml(string) {
     const div = document.createElement('div');
     div.innerText = string;
@@ -558,6 +841,6 @@ document.addEventListener('DOMContentLoaded', () => {
   /* --------------------------------------------------------------------------
      10. INITIALIZATION
      -------------------------------------------------------------------------- */
-  loadRecentSearches();
-  fetchWeatherByCity(DEFAULT_CITY);
+  renderCatalog();
+  loadCartFromStorage();
 });

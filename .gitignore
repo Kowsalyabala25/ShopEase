@@ -1,0 +1,28 @@
+# Node / Environment
+node_modules/
+.env
+
+# Python / Cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Temporary / Scratch files
+*.xlsx
+*.pdf
+*.pptx
+*.png
+*.txt
+*.json
+*.bat
+backend/
+frontend/
+project-report/
+create_sales_sheets.py
+dump_sample_detail.py
+generate_m5_deliverables.py
+generate_report_pdf.py
+generate_waynex_ppt.py
+inspect_sample.py
+populate_sample_ppt.py
+EdBytes_Milestone5_Project_Report.md

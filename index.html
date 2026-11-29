@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="PricePro - Modern, responsive SaaS Pricing Plans web application built with HTML5, CSS3, and Vanilla JavaScript for InternCircle Web Development Internship.">
+  <meta name="description" content="WeatherNow - Live real-time Weather Dashboard with 5-day forecast, recent search history, and detailed meteorological metrics. Built for InternCircle Web Development Internship.">
   <meta name="author" content="Kowsalya B">
-  <title>PricePro – SaaS Pricing Plans | Transparent & Scalable</title>
+  <title>WeatherNow | Live Weather Dashboard & 5-Day Forecast</title>
 
   <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,679 +16,268 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <!-- Toast Notification Container -->
-  <aside id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></aside>
-
-  <!-- Plan Selection Confirmation Modal -->
-  <div id="plan-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-plan-title" aria-hidden="true">
-    <div class="modal-card">
-      <button type="button" class="modal-close-btn" id="modal-close-btn" aria-label="Close dialog">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
-          <line x1="18" y1="6" x2="6" y2="18"></line>
-          <line x1="6" y1="6" x2="18" y2="18"></line>
-        </svg>
-      </button>
-
-      <div class="modal-badge-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path>
-        </svg>
-      </div>
-
-      <h3 class="modal-title" id="modal-plan-title">Plan Selected!</h3>
-      <p class="modal-description" id="modal-plan-desc">
-        You are choosing the <strong id="modal-plan-name" class="highlight-text">Professional Plan</strong>.
-      </p>
-
-      <div class="modal-summary-box">
-        <div class="summary-row">
-          <span class="summary-label">Selected Tier:</span>
-          <span class="summary-value" id="summary-tier">Professional</span>
-        </div>
-        <div class="summary-row">
-          <span class="summary-label">Billing Frequency:</span>
-          <span class="summary-value" id="summary-billing">Monthly</span>
-        </div>
-        <div class="summary-row">
-          <span class="summary-label">Amount Payable:</span>
-          <span class="summary-value highlight-price" id="summary-price">₹499 / month</span>
-        </div>
-        <div class="summary-row" id="summary-savings-row" style="display: none;">
-          <span class="summary-label">Yearly Discount:</span>
-          <span class="summary-value savings-text" id="summary-savings">Save 20%</span>
-        </div>
-      </div>
-
-      <div class="modal-actions">
-        <button type="button" class="btn btn-primary btn-block" id="modal-confirm-btn">
-          <span>Proceed to Checkout</span>
-          <svg viewBox="0 0 20 20" fill="currentColor" width="18" height="18">
-            <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/>
-          </svg>
-        </button>
-        <button type="button" class="btn btn-ghost btn-block" id="modal-cancel-btn">
-          Choose a Different Plan
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Header Navigation -->
-  <header class="site-header" id="header">
-    <div class="header-container">
-      <a href="#home" class="brand-logo" aria-label="PricePro Home">
-        <div class="logo-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5">
-            <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
-            <polyline points="2 17 12 22 22 17"></polyline>
-            <polyline points="2 12 12 17 22 12"></polyline>
-          </svg>
-        </div>
-        <span class="logo-text">Price<span class="logo-accent">Pro</span></span>
-      </a>
-
-      <!-- Desktop Navigation Menu -->
-      <nav class="nav-menu" id="nav-menu" aria-label="Main Navigation">
-        <ul class="nav-links">
-          <li><a href="#pricing" class="nav-link active">Pricing Plans</a></li>
-          <li><a href="#comparison" class="nav-link">Feature Comparison</a></li>
-          <li><a href="#faq" class="nav-link">FAQ</a></li>
-          <li><a href="#testimonials" class="nav-link">Testimonials</a></li>
-        </ul>
-      </nav>
-
-      <div class="header-cta-group">
-        <a href="#pricing" class="btn btn-sm btn-outline header-signin">Sign In</a>
-        <a href="#pricing" class="btn btn-sm btn-primary header-getstarted">
-          <span>Get Started</span>
-          <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16">
-            <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/>
-          </svg>
-        </a>
-
-        <!-- Mobile Menu Hamburger Button -->
-        <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="nav-menu">
-          <span class="bar"></span>
-          <span class="bar"></span>
-          <span class="bar"></span>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <main id="main-content">
-    <!-- Hero & Pricing Section -->
-    <section class="pricing-hero-section" id="pricing">
-      <!-- Decorative Backdrop Glows -->
-      <div class="hero-glow-layer" aria-hidden="true">
-        <div class="glow-orb orb-purple"></div>
-        <div class="glow-orb orb-navy"></div>
-        <div class="grid-mesh-overlay"></div>
-      </div>
-
-      <div class="container hero-container">
-        <!-- Hero Header -->
-        <div class="hero-header-content">
-          <div class="eyebrow-pill">
-            <span class="sparkle-icon">✨</span>
-            <span>Flexible & Transparent SaaS Pricing</span>
+  <!-- App Layout Wrapper -->
+  <div class="app-layout">
+    
+    <!-- Header Section -->
+    <header class="app-header">
+      <div class="header-container">
+        <div class="brand-group">
+          <div class="brand-icon-wrap" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+              <path d="M12 2v2M4.93 4.93l1.41 1.41M2 12h2M4.93 19.07l1.41-1.41"/>
+            </svg>
           </div>
-
-          <h1 class="hero-main-title">
-            Simple Pricing, <span class="gradient-text">Powerful Features</span>
-          </h1>
-
-          <p class="hero-subtitle">
-            Choose the plan that fits your growth. Scale effortlessly with predictable pricing, zero hidden fees, and instant access to our modern cloud suite.
-          </p>
-
-          <!-- Monthly / Yearly Billing Toggle -->
-          <div class="billing-toggle-container">
-            <span class="billing-label" id="label-monthly">Monthly Billing</span>
-            
-            <label class="toggle-switch-wrapper" for="billing-toggle">
-              <input 
-                type="checkbox" 
-                id="billing-toggle" 
-                class="billing-checkbox" 
-                aria-label="Toggle between monthly and yearly billing"
-              />
-              <span class="switch-slider"></span>
-            </label>
-
-            <div class="yearly-toggle-group">
-              <span class="billing-label" id="label-yearly">Yearly Billing</span>
-              <span class="savings-badge">
-                <span class="badge-fire">🔥</span>
-                <span>Save 20%</span>
-              </span>
-            </div>
+          <div class="brand-text">
+            <h1 class="brand-title">Weather<span class="gradient-text">Now</span></h1>
+            <p class="brand-tagline">InternCircle Internship Project &bull; Live Meteorological Dashboard</p>
           </div>
         </div>
 
-        <!-- 3 Pricing Cards Grid -->
-        <div class="pricing-cards-grid">
+        <div class="header-actions">
+          <div class="unit-toggle-group" role="group" aria-label="Temperature unit selection">
+            <button type="button" class="unit-btn active" id="unit-c-btn" aria-pressed="true">&deg;C</button>
+            <button type="button" class="unit-btn" id="unit-f-btn" aria-pressed="false">&deg;F</button>
+          </div>
 
-          <!-- 1. STARTER PLAN -->
-          <article class="pricing-card starter-card" data-plan="Starter">
-            <div class="card-header">
-              <div class="plan-icon starter-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path>
-                </svg>
-              </div>
-              <h2 class="plan-name">Starter Plan</h2>
-              <p class="plan-tagline">Ideal for solo developers, students, and freelancers exploring basic cloud automation.</p>
-            </div>
-
-            <div class="card-price-box">
-              <div class="price-row">
-                <span class="currency-symbol">₹</span>
-                <span class="price-amount" id="starter-price">0</span>
-                <span class="price-period" id="starter-period">/ month</span>
-              </div>
-              <p class="price-subtext" id="starter-subtext">Free forever &bull; No credit card required</p>
-            </div>
-
-            <div class="card-features-box">
-              <span class="features-label">What's included:</span>
-              <ul class="features-list">
-                <li class="feature-item included">
-                  <span class="check-icon">✓</span>
-                  <span><strong>3 Active</strong> Projects</span>
-                </li>
-                <li class="feature-item included">
-                  <span class="check-icon">✓</span>
-                  <span><strong>5 GB</strong> Cloud Storage</span>
-                </li>
-                <li class="feature-item included">
-                  <span class="check-icon">✓</span>
-                  <span>Basic Analytics Dashboard</span>
-                </li>
-                <li class="feature-item included">
-                  <span class="check-icon">✓</span>
-                  <span>Community & Discord Support</span>
-                </li>
-                <li class="feature-item included">
-                  <span class="check-icon">✓</span>
-                  <span>Standard API (1,000 req/day)</span>
-                </li>
-                <li class="feature-item excluded">
-                  <span class="cross-icon">✕</span>
-                  <span>Custom Domains & SSL</span>
-                </li>
-                <li class="feature-item excluded">
-                  <span class="cross-icon">✕</span>
-                  <span>24/7 Priority Support</span>
-                </li>
-                <li class="feature-item excluded">
-                  <span class="cross-icon">✕</span>
-                  <span>Dedicated Account Manager</span>
-                </li>
-              </ul>
-            </div>
-
-            <div class="card-action">
-              <button type="button" class="btn btn-outline btn-block select-plan-btn" data-plan="Starter" data-price-monthly="0" data-price-yearly="0">
-                <span>Get Started Free</span>
-              </button>
-            </div>
-          </article>
-
-          <!-- 2. PROFESSIONAL PLAN (POPULAR RIBBON) -->
-          <article class="pricing-card professional-card featured-card" data-plan="Professional">
-            <!-- Popular Ribbon Badge -->
-            <div class="card-ribbon popular-ribbon">
-              <span>⭐ Most Popular</span>
-            </div>
-
-            <div class="card-header">
-              <div class="plan-icon pro-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
-                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-                </svg>
-              </div>
-              <h2 class="plan-name">Professional Plan</h2>
-              <p class="plan-tagline">Best for growing teams, startups, and agencies demanding advanced tools and speed.</p>
-            </div>
-
-            <div class="card-price-box">
-              <div class="price-row">
-                <span class="currency-symbol">₹</span>
-                <span class="price-amount" id="pro-price">499</span>
-                <span class="price-period" id="pro-period">/ month</span>
-              </div>
-              <p class="price-subtext" id="pro-subtext">Billed monthly &bull; Cancel anytime</p>
-            </div>
-
-            <div class="card-features-box">
-              <span class="features-label">Everything in Starter, plus:</span>
-              <ul class="features-list">
-                <li class="feature-item included">
-                  <span class="check-icon">✓</span>
-                  <span><strong>Unlimited</strong> Active Projects</span>
-                </li>
-                <li class="feature-item included">
-                  <span class="check-icon">✓</span>
-                  <span><strong>50 GB</strong> High-Speed Cloud Storage</span>
-                </li>
-                <li class="feature-item included">
-                  <span class="check-icon">✓</span>
-                  <span>Real-Time Advanced Analytics & Insights</span>
-                </li>
-                <li class="feature-item included">
-                  <span class="check-icon">✓</span>
-                  <span>Priority Email & Chat Support (4h SLA)</span>
-                </li>
-                <li class="feature-item included">
-                  <span class="check-icon">✓</span>
-                  <span>REST & GraphQL API (50,000 req/day)</span>
-                </li>
-                <li class="feature-item included">
-                  <span class="check-icon">✓</span>
-                  <span>Custom Domains & Free SSL</span>
-                </li>
-                <li class="feature-item included">
-                  <span class="check-icon">✓</span>
-                  <span>Automated Daily Backups</span>
-                </li>
-                <li class="feature-item excluded">
-                  <span class="cross-icon">✕</span>
-                  <span>Dedicated Solutions Architect</span>
-                </li>
-              </ul>
-            </div>
-
-            <div class="card-action">
-              <button type="button" class="btn btn-primary btn-block select-plan-btn" data-plan="Professional" data-price-monthly="499" data-price-yearly="399">
-                <span>Start 14-Day Free Trial</span>
-                <svg viewBox="0 0 20 20" fill="currentColor" width="18" height="18">
-                  <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/>
-                </svg>
-              </button>
-            </div>
-          </article>
-
-          <!-- 3. ENTERPRISE PLAN (BEST VALUE RIBBON) -->
-          <article class="pricing-card enterprise-card" data-plan="Enterprise">
-            <!-- Best Value Ribbon Badge -->
-            <div class="card-ribbon bestvalue-ribbon">
-              <span>💎 Best Value</span>
-            </div>
-
-            <div class="card-header">
-              <div class="plan-icon ent-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                  <circle cx="12" cy="7" r="4"></circle>
-                </svg>
-              </div>
-              <h2 class="plan-name">Enterprise Plan</h2>
-              <p class="plan-tagline">Mission-critical infrastructure, custom SLAs, enterprise security, and tailored support.</p>
-            </div>
-
-            <div class="card-price-box">
-              <div class="price-row">
-                <span class="currency-symbol">₹</span>
-                <span class="price-amount" id="ent-price">999</span>
-                <span class="price-period" id="ent-period">/ month</span>
-              </div>
-              <p class="price-subtext" id="ent-subtext">Billed monthly &bull; Full enterprise suite</p>
-            </div>
-
-            <div class="card-features-box">
-              <span class="features-label">Everything in Pro, plus:</span>
-              <ul class="features-list">
-                <li class="feature-item included">
-                  <span class="check-icon">✓</span>
-                  <span><strong>Unlimited</strong> Workspaces & Seats</span>
-                </li>
-                <li class="feature-item included">
-                  <span class="check-icon">✓</span>
-                  <span><strong>500 GB</strong> Ultra-Fast NVMe Storage</span>
-                </li>
-                <li class="feature-item included">
-                  <span class="check-icon">✓</span>
-                  <span>Custom Real-Time Telemetry & Reports</span>
-                </li>
-                <li class="feature-item included">
-                  <span class="check-icon">✓</span>
-                  <span><strong>24/7</strong> Dedicated Support (<15 min SLA)</span>
-                </li>
-                <li class="feature-item included">
-                  <span class="check-icon">✓</span>
-                  <span>Unlimited High-Concurrency API Requests</span>
-                </li>
-                <li class="feature-item included">
-                  <span class="check-icon">✓</span>
-                  <span>Custom SSO, SAML 2.0 & Role-Based RBAC</span>
-                </li>
-                <li class="feature-item included">
-                  <span class="check-icon">✓</span>
-                  <span><strong>99.99%</strong> Guaranteed Uptime SLA</span>
-                </li>
-                <li class="feature-item included">
-                  <span class="check-icon">✓</span>
-                  <span>Dedicated Solutions Architect & Manager</span>
-                </li>
-              </ul>
-            </div>
-
-            <div class="card-action">
-              <button type="button" class="btn btn-navy btn-block select-plan-btn" data-plan="Enterprise" data-price-monthly="999" data-price-yearly="799">
-                <span>Choose Enterprise</span>
-                <svg viewBox="0 0 20 20" fill="currentColor" width="18" height="18">
-                  <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/>
-                </svg>
-              </button>
-            </div>
-          </article>
-
-        </div>
-      </div>
-    </section>
-
-    <!-- Comprehensive Feature Comparison Table Section -->
-    <section class="comparison-section" id="comparison">
-      <div class="container">
-        <div class="section-title-wrap">
-          <span class="section-eyebrow">Detailed Breakdown</span>
-          <h2 class="section-heading">Plan Feature Comparison</h2>
-          <p class="section-subheading">Compare capabilities side-by-side to choose the exact plan that fits your technical roadmap.</p>
-        </div>
-
-        <div class="table-card-container">
-          <div class="table-responsive-wrapper">
-            <table class="comparison-table">
-              <thead>
-                <tr>
-                  <th class="col-feature" scope="col">Features & Capabilities</th>
-                  <th class="col-plan" scope="col">
-                    <span class="table-plan-name">Starter</span>
-                    <span class="table-plan-price">Free</span>
-                  </th>
-                  <th class="col-plan col-highlight" scope="col">
-                    <span class="table-plan-badge">Popular</span>
-                    <span class="table-plan-name">Professional</span>
-                    <span class="table-plan-price" id="tbl-pro-price">₹499/mo</span>
-                  </th>
-                  <th class="col-plan" scope="col">
-                    <span class="table-plan-badge badge-alt">Best Value</span>
-                    <span class="table-plan-name">Enterprise</span>
-                    <span class="table-plan-price" id="tbl-ent-price">₹999/mo</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                <!-- Group 1: Core Usage -->
-                <tr class="table-category-row">
-                  <td colspan="4">Core Usage & Storage</td>
-                </tr>
-                <tr>
-                  <td>Active Projects</td>
-                  <td>3 Projects</td>
-                  <td class="col-highlight"><strong>Unlimited</strong></td>
-                  <td><strong>Unlimited</strong></td>
-                </tr>
-                <tr>
-                  <td>Cloud Storage</td>
-                  <td>5 GB</td>
-                  <td class="col-highlight">50 GB</td>
-                  <td>500 GB NVMe</td>
-                </tr>
-                <tr>
-                  <td>Team Member Seats</td>
-                  <td>1 Seat</td>
-                  <td class="col-highlight">Up to 10 Seats</td>
-                  <td><strong>Unlimited Seats</strong></td>
-                </tr>
-                <tr>
-                  <td>API Rate Limits</td>
-                  <td>1,000 req/day</td>
-                  <td class="col-highlight">50,000 req/day</td>
-                  <td><strong>Unlimited</strong></td>
-                </tr>
-
-                <!-- Group 2: Developer & Tools -->
-                <tr class="table-category-row">
-                  <td colspan="4">Developer Tools & Analytics</td>
-                </tr>
-                <tr>
-                  <td>Analytics Dashboard</td>
-                  <td>Basic</td>
-                  <td class="col-highlight">Advanced Real-Time</td>
-                  <td>Custom Telemetry</td>
-                </tr>
-                <tr>
-                  <td>Custom Domains & SSL</td>
-                  <td><span class="tbl-cross">✕</span></td>
-                  <td class="col-highlight"><span class="tbl-check">✓</span></td>
-                  <td><span class="tbl-check">✓</span></td>
-                </tr>
-                <tr>
-                  <td>Automated Backups</td>
-                  <td>Weekly</td>
-                  <td class="col-highlight">Daily</td>
-                  <td>Hourly Snapshot</td>
-                </tr>
-                <tr>
-                  <td>Webhooks & Integrations</td>
-                  <td><span class="tbl-cross">✕</span></td>
-                  <td class="col-highlight"><span class="tbl-check">✓</span></td>
-                  <td><span class="tbl-check">✓</span></td>
-                </tr>
-
-                <!-- Group 3: Security & Support -->
-                <tr class="table-category-row">
-                  <td colspan="4">Security & Support</td>
-                </tr>
-                <tr>
-                  <td>Support Channel</td>
-                  <td>Community Discord</td>
-                  <td class="col-highlight">Priority Email & Chat</td>
-                  <td>24/7 Dedicated Support</td>
-                </tr>
-                <tr>
-                  <td>SLA Guarantee</td>
-                  <td>Best Effort</td>
-                  <td class="col-highlight">99.9% Uptime</td>
-                  <td><strong>99.99% Uptime SLA</strong></td>
-                </tr>
-                <tr>
-                  <td>SSO / SAML 2.0 Auth</td>
-                  <td><span class="tbl-cross">✕</span></td>
-                  <td class="col-highlight"><span class="tbl-cross">✕</span></td>
-                  <td><span class="tbl-check">✓</span></td>
-                </tr>
-                <tr>
-                  <td>Dedicated Account Manager</td>
-                  <td><span class="tbl-cross">✕</span></td>
-                  <td class="col-highlight"><span class="tbl-cross">✕</span></td>
-                  <td><span class="tbl-check">✓</span></td>
-                </tr>
-              </tbody>
-            </table>
+          <div class="internship-badge">
+            <span class="badge-dot"></span>
+            <span>Kowsalya B</span>
           </div>
         </div>
       </div>
-    </section>
+    </header>
 
-    <!-- Testimonials Section -->
-    <section class="testimonials-section" id="testimonials">
-      <div class="container">
-        <div class="section-title-wrap">
-          <span class="section-eyebrow">User Trust</span>
-          <h2 class="section-heading">Loved by Fast-Growing Teams</h2>
-          <p class="section-subheading">See why thousands of developers and product teams rely on PricePro to power their infrastructure.</p>
-        </div>
+    <!-- Main Dashboard Content -->
+    <main class="main-content" id="main-content">
+      <div class="container dashboard-container">
 
-        <div class="testimonials-grid">
-          <div class="testimonial-card">
-            <div class="star-rating">★★★★★</div>
-            <p class="testimonial-text">
-              "Switching our startup to the Professional Plan saved us hours of deployment headaches. The annual discount is a huge bonus, and support responded within 10 minutes."
-            </p>
-            <div class="testimonial-author">
-              <div class="author-avatar avatar-1">AD</div>
-              <div class="author-meta">
-                <span class="author-name">Ananya Deshmukh</span>
-                <span class="author-role">CTO @ NexaTech Solutions</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="testimonial-card">
-            <div class="star-rating">★★★★★</div>
-            <p class="testimonial-text">
-              "The Enterprise Plan's 99.99% SLA and dedicated account manager gave us the stability our enterprise clients require. Clean, honest pricing with zero hidden surcharges."
-            </p>
-            <div class="testimonial-author">
-              <div class="author-avatar avatar-2">RK</div>
-              <div class="author-meta">
-                <span class="author-name">Rahul Kulkarni</span>
-                <span class="author-role">VP of Engineering @ CloudPulse</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="testimonial-card">
-            <div class="star-rating">★★★★★</div>
-            <p class="testimonial-text">
-              "Started on the free tier during university hackathons, then upgraded to Professional for my freelance agency. The UI is gorgeous and the transition was seamless."
-            </p>
-            <div class="testimonial-author">
-              <div class="author-avatar avatar-3">PS</div>
-              <div class="author-meta">
-                <span class="author-name">Priya Sharma</span>
-                <span class="author-role">Full-Stack Consultant</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- FAQ Section -->
-    <section class="faq-section" id="faq">
-      <div class="container">
-        <div class="section-title-wrap">
-          <span class="section-eyebrow">Have Questions?</span>
-          <h2 class="section-heading">Frequently Asked Questions</h2>
-          <p class="section-subheading">Everything you need to know about our billing, plans, and features.</p>
-        </div>
-
-        <div class="faq-accordion-container">
-          <details class="faq-item" open>
-            <summary class="faq-question">
-              <span>Can I switch between monthly and yearly billing anytime?</span>
-              <span class="faq-chevron">▾</span>
-            </summary>
-            <div class="faq-answer">
-              <p>Yes, absolutely! You can upgrade from monthly to yearly billing at any time from your account settings to instantly take advantage of the 20% annual discount. Any unused monthly balance will be credited prorated.</p>
-            </div>
-          </details>
-
-          <details class="faq-item">
-            <summary class="faq-question">
-              <span>Is there a free trial for the Professional Plan?</span>
-              <span class="faq-chevron">▾</span>
-            </summary>
-            <div class="faq-answer">
-              <p>Yes, we provide a 14-day fully featured free trial on the Professional Plan with no credit card required upfront. You can test all advanced features before deciding.</p>
-            </div>
-          </details>
-
-          <details class="faq-item">
-            <summary class="faq-question">
-              <span>What payment methods are supported?</span>
-              <span class="faq-chevron">▾</span>
-            </summary>
-            <div class="faq-answer">
-              <p>We support all major payment options including UPI, Credit/Debit cards (Visa, Mastercard, RuPay, Amex), Net Banking, and corporate invoicing for Enterprise customers.</p>
-            </div>
-          </details>
-
-          <details class="faq-item">
-            <summary class="faq-question">
-              <span>Can I cancel or downgrade my subscription?</span>
-              <span class="faq-chevron">▾</span>
-            </summary>
-            <div class="faq-answer">
-              <p>You can cancel your subscription at any time with one click. Your account will remain active until the end of the current billing cycle without any penalty fees.</p>
-            </div>
-          </details>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <!-- Site Footer -->
-  <footer class="site-footer">
-    <div class="container footer-container">
-      <div class="footer-top">
-        <div class="footer-brand-column">
-          <a href="#pricing" class="brand-logo footer-logo">
-            <div class="logo-mark">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5">
-                <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
-                <polyline points="2 17 12 22 22 17"></polyline>
-                <polyline points="2 12 12 17 22 12"></polyline>
+        <!-- Search & Filter Controls -->
+        <section class="search-section" aria-label="City Weather Search">
+          <form id="weather-search-form" class="search-form" novalidate>
+            <div class="search-input-wrap">
+              <svg class="search-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
               </svg>
+              <input 
+                type="text" 
+                id="city-search-input" 
+                class="city-search-input" 
+                placeholder="Search city by name (e.g., Chennai, London, Tokyo, New York, Paris)..." 
+                autocomplete="off"
+                spellcheck="false"
+                required
+                aria-label="Enter city name"
+              />
+              <button type="button" id="clear-search-btn" class="clear-search-btn" aria-label="Clear input" style="display: none;">
+                &times;
+              </button>
             </div>
-            <span class="logo-text">Price<span class="logo-accent">Pro</span></span>
-          </a>
-          <p class="footer-description">
-            Transparent, predictable, and scalable SaaS pricing infrastructure built for high-performing engineering and product teams.
-          </p>
-          <div class="intern-pill">
-            <span>InternCircle Web Development Internship Deliverable</span>
+
+            <div class="search-buttons-wrap">
+              <button type="submit" id="search-btn" class="btn btn-primary" aria-label="Search weather">
+                <svg viewBox="0 0 20 20" fill="currentColor" width="18" height="18" aria-hidden="true">
+                  <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"/>
+                </svg>
+                <span>Search</span>
+              </button>
+
+              <button type="button" id="geo-location-btn" class="btn btn-outline" aria-label="Get weather for current location" title="Use current location">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <polygon points="3 11 22 2 13 21 11 13 3 11"></polygon>
+                </svg>
+                <span class="geo-btn-text">My Location</span>
+              </button>
+            </div>
+          </form>
+
+          <!-- Input Validation / Alert Message -->
+          <div id="status-alert-box" class="status-alert-box" role="alert" aria-live="polite"></div>
+
+          <!-- Recent Searches Row -->
+          <div class="recent-searches-row" id="recent-searches-row">
+            <span class="recent-label">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+              <span>Recent:</span>
+            </span>
+            <div class="recent-pills-wrap" id="recent-pills-wrap">
+              <!-- Dynamically populated via script.js -->
+            </div>
           </div>
+        </section>
+
+        <!-- Loading Indicator Skeleton -->
+        <div id="loading-spinner" class="loading-state" role="status" aria-label="Loading real-time weather data" style="display: none;">
+          <div class="spinner-ring"></div>
+          <p class="loading-text">Fetching genuine real-time meteorological data from Open-Meteo API...</p>
         </div>
 
-        <div class="footer-nav-column">
-          <h4 class="footer-col-title">Navigation</h4>
-          <ul class="footer-links">
-            <li><a href="#pricing">Pricing Plans</a></li>
-            <li><a href="#comparison">Feature Matrix</a></li>
-            <li><a href="#testimonials">Customer Reviews</a></li>
-            <li><a href="#faq">FAQ</a></li>
-          </ul>
+        <!-- Weather Display Container -->
+        <div id="weather-display" class="weather-display-container">
+
+          <!-- Current Weather Hero Card -->
+          <section class="current-weather-card" aria-label="Current Weather Details">
+            <div class="card-glow-backdrop" aria-hidden="true"></div>
+
+            <div class="current-weather-content">
+              <!-- Location & Timestamp Header -->
+              <div class="weather-location-header">
+                <div class="location-title-group">
+                  <div class="location-icon-pin" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                      <circle cx="12" cy="10" r="3"></circle>
+                    </svg>
+                  </div>
+                  <div>
+                    <h2 class="city-name" id="city-name">Chennai</h2>
+                    <p class="city-details" id="city-country">Tamil Nadu, India</p>
+                  </div>
+                </div>
+
+                <div class="weather-meta-badge">
+                  <span class="live-pulse-dot" aria-hidden="true"></span>
+                  <span id="current-timestamp">Live Updated</span>
+                </div>
+              </div>
+
+              <!-- Main Temp & Graphic Display -->
+              <div class="main-temperature-row">
+                <div class="temp-text-column">
+                  <div class="temperature-wrap">
+                    <span class="temp-value" id="current-temp">28</span>
+                    <span class="temp-degree">&deg;</span>
+                    <span class="temp-unit-letter" id="current-unit-letter">C</span>
+                  </div>
+                  <h3 class="weather-condition-title" id="weather-condition">Partly Cloudy</h3>
+                  <p class="feels-like-text" id="feels-like-text">Feels like 31&deg;C &bull; Gentle Breeze</p>
+                </div>
+
+                <div class="weather-visual-column">
+                  <div class="weather-icon-illustration" id="weather-icon-container">
+                    <!-- Dynamic SVG icon populated by script.js -->
+                  </div>
+                </div>
+              </div>
+
+              <!-- Detailed Metrics Grid (5 cards) -->
+              <div class="metrics-grid" aria-label="Detailed meteorological metrics">
+                <!-- 1. Feels Like -->
+                <div class="metric-card">
+                  <div class="metric-icon-box feels-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"></path>
+                    </svg>
+                  </div>
+                  <div class="metric-info">
+                    <span class="metric-label">Feels Like</span>
+                    <span class="metric-value" id="metric-feels-like">31&deg;C</span>
+                  </div>
+                </div>
+
+                <!-- 2. Humidity -->
+                <div class="metric-card">
+                  <div class="metric-icon-box humidity-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+                    </svg>
+                  </div>
+                  <div class="metric-info">
+                    <span class="metric-label">Humidity</span>
+                    <span class="metric-value" id="metric-humidity">68%</span>
+                  </div>
+                </div>
+
+                <!-- 3. Wind Speed -->
+                <div class="metric-card">
+                  <div class="metric-icon-box wind-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"></path>
+                    </svg>
+                  </div>
+                  <div class="metric-info">
+                    <span class="metric-label">Wind Speed</span>
+                    <span class="metric-value" id="metric-wind">14 km/h</span>
+                  </div>
+                </div>
+
+                <!-- 4. Atmospheric Pressure -->
+                <div class="metric-card">
+                  <div class="metric-icon-box pressure-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                      <circle cx="12" cy="12" r="10"></circle>
+                      <path d="M16 12h-4V8"></path>
+                    </svg>
+                  </div>
+                  <div class="metric-info">
+                    <span class="metric-label">Pressure</span>
+                    <span class="metric-value" id="metric-pressure">1012 hPa</span>
+                  </div>
+                </div>
+
+                <!-- 5. Cloud Cover / Precipitation -->
+                <div class="metric-card">
+                  <div class="metric-icon-box visibility-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                      <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                  </div>
+                  <div class="metric-info">
+                    <span class="metric-label">Condition Index</span>
+                    <span class="metric-value" id="metric-condition-index">Normal</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 5-Day Forecast Section -->
+          <section class="forecast-section" aria-label="Five Day Weather Forecast">
+            <div class="section-header-row">
+              <div>
+                <h3 class="forecast-heading">5-Day Weather Forecast</h3>
+                <p class="forecast-subheading">Expected minimum & maximum daily temperature patterns.</p>
+              </div>
+              <span class="forecast-api-tag">Real-Time Open-Meteo Synoptic Model</span>
+            </div>
+
+            <div class="forecast-grid" id="forecast-grid">
+              <!-- Dynamically populated 5 forecast cards via script.js -->
+            </div>
+          </section>
         </div>
 
-        <div class="footer-nav-column">
-          <h4 class="footer-col-title">Plans & Tiers</h4>
-          <ul class="footer-links">
-            <li><a href="#pricing">Starter (Free)</a></li>
-            <li><a href="#pricing">Professional (₹499/mo)</a></li>
-            <li><a href="#pricing">Enterprise (₹999/mo)</a></li>
-            <li><a href="#pricing">Custom Quote</a></li>
-          </ul>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <div class="container footer-container">
+        <div class="footer-info">
+          <p class="footer-title">
+            &copy; 2026 <strong>WeatherNow</strong> &bull; Live Meteorological Dashboard
+          </p>
+          <p class="footer-desc">
+            Developed by <strong>Kowsalya B</strong> for the <strong>InternCircle Web Development Internship</strong>.
+          </p>
         </div>
 
-        <div class="footer-nav-column">
-          <h4 class="footer-col-title">Connect</h4>
-          <ul class="footer-links">
-            <li><a href="https://github.com/Kowsalyabala25" target="_blank" rel="noopener noreferrer">GitHub Profile</a></li>
-            <li><a href="https://www.linkedin.com/in/kowsalya-b-185230396/" target="_blank" rel="noopener noreferrer">LinkedIn Profile</a></li>
-            <li><a href="mailto:balabkowsalya@gmail.com">Contact Support</a></li>
-          </ul>
+        <div class="footer-api-credits">
+          <span class="api-label">Data Provider:</span>
+          <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" class="api-link">
+            Open-Meteo Free Geocoding & Weather API (Zero API Keys Required)
+          </a>
         </div>
       </div>
+    </footer>
 
-      <div class="footer-bottom">
-        <p class="copyright-text">
-          &copy; 2026 <strong>PricePro</strong>. All rights reserved. Developed by <strong>Kowsalya B</strong> for the <strong>InternCircle Web Development Internship</strong>.
-        </p>
-        <div class="footer-bottom-links">
-          <a href="#pricing">Privacy Policy</a>
-          <span>&bull;</span>
-          <a href="#pricing">Terms of Service</a>
-          <span>&bull;</span>
-          <a href="#pricing">Security</a>
-        </div>
-      </div>
-    </div>
-  </footer>
+  </div>
 
   <!-- Main JavaScript File -->
   <script src="script.js"></script>
